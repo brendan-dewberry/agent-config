@@ -30,7 +30,6 @@ files in this repository and use Git to track changes over time.
 | `redo-agents-api` | Inspect and manage Redo Agents through its authenticated HTTP API | Local Redo Agents API key |
 | `launchdarkly` | Read, evaluate and update Redo flags through the LaunchDarkly REST API | AWS CLI production profile or exported LaunchDarkly access token |
 | `orchestrator` | Coordinate shared planning, delegated work, integration and completion | Host agent tools; chat tools when separate chats are requested |
-| `rmr-engineer` | Default Redo product-development workflow, with scoped proof and one human release gate | Linear/GitLab access, Patch's Slack bot connection or token file, and the product checkout's engineering skills |
 
 Use `Use an orchestrator for this task`, `Act as the orchestrator for these
 chats`, or `$orchestrator` to select the orchestration workflow. The orchestrator
@@ -39,15 +38,10 @@ assigned areas. Native subagents are the default for bounded work. Separate
 chats are used for independent workstream ownership when requested. Conceptual
 questions about orchestration do not activate the workflow.
 
-New Redo product-development chats use RMR Engineer by default. Investigations,
-data maintenance, manage scripts and instructions/configuration keep their own
+New Redo product-development chats use Redo's repository-managed RMR Engineer
+skill at `.agents/skills/rmr-engineer/SKILL.md`. Investigations, data
+maintenance, manage scripts and instructions/configuration keep their own
 paths. Explicitly selected workflows and established tasks retain their workflow.
-You can also start with `Use RMR Engineer to work on RMR-123`, or continue with
-`Use RMR Engineer to resume RMR-123`.
-Its task plan stays with local task output; the reusable policy stays here.
-It proceeds through architecture, implementation and CI preparation, then
-waits for approval of the proven candidate and its release plan. Helm and
-Cursor BDK are not required.
 
 Use `$grill-me` or `$grill-with-docs` in Codex. In Claude Code and Cursor,
 select the matching skill from the slash-command menu. Both entry points are
@@ -123,9 +117,7 @@ builds, types, lint, generation and application tests run in Cloud. Choose
 Cloud checks without a full app stack or Cloud runtime proof using the script,
 services or UI required by the change. Local read-only Waypoint queries can
 provide required database evidence through an existing approved client.
-Product changes default to RMR Engineer's automatic architecture review and
-single human release gate. Production data writes still require
-authorization for the specific repair.
+Production data writes require authorization for the specific repair.
 
 For example, "Use data maintenance to backfill this existing field" selects
 local script editing and focused Cloud checks. An investigation selects the

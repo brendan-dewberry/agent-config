@@ -159,8 +159,12 @@ Use existing Cloud Buddy capabilities rather than creating another validator:
   Verify current availability before dispatch. A Dev Store environment may
   start services during boot even when a later brief says `Runtime: none`.
 - Preserve an explicitly selected environment and existing stacks. Do not
-  switch stores, restore data or stop another stack to reduce cost. When a
-  store is required and none was selected, follow the task's existing default.
+  switch stores, restore data or stop another stack to reduce cost. When live
+  proof requires a Dev Store and none was selected, use
+  `Dev Store: dewberry-dev (brendan, shared)`. Look up the exact name in the
+  Redo Agents workspace catalog, including when the personal-default lookup
+  returns nothing. Ask only if the required environment is unavailable or
+  inaccessible.
 - Reuse a warm VM and valid current-candidate evidence. New application code
   still needs a Cloud executor; this policy avoids unnecessary app startup,
   not all VM provisioning. Existing CI evidence may satisfy a check when the
@@ -194,11 +198,21 @@ does not establish that a particular Work's relay is healthy.
   production `EXPLAIN ANALYZE` and comparative measurements when required.
   A permitted PGMask plan can provide evidence, but a PGMask grant, proxy
   elapsed time or Dev Store timing alone does not satisfy that requirement.
-- **Local Waypoint query:** when Cloud lacks the necessary supported path and
-  this Mac has one, use an existing approved SQL client/tool for bounded,
-  read-only queries. Keep builds and application execution in Cloud. If a
-  manage script requires Bazel, execute it in Cloud; export the exact SQL and
-  parameters for a local database check instead of building it locally.
+- **Local Waypoint query:** this Mac reaches Waypoint over Tailscale with
+  the local `psql`. Take the DSN from the checkout's `conf.sh`
+  (`CRDB_URL` or `CRDB_UPSTREAM_URL`, whichever points at `waypoint-db`) and
+  run each lookup read-only:
+  `psql "$DSN" -c "SET default_transaction_read_only = on" -c "SET statement_timeout = '20s'" -c "<query>"`.
+  Don't look for `pgmask-query`, `~/.pg_service.conf` or the MongoDB MCP
+  first: none of them reach Waypoint from this Mac. Collections served by
+  CongoDB (listed in
+  `data-sys/congodb/collection-settings/src/production-values.ts`) are CRDB
+  tables here. Find the table and columns in
+  `data-sys/congodb/schema/src/schema-registry.ts`, and match a BYTES `team`
+  or `mongo_oid` with `decode('<24 hex>', 'hex')`. Keep builds and
+  application execution in Cloud. If a manage script requires Bazel, run it
+  in Cloud; export the exact SQL and parameters for a local check instead of
+  building it locally.
 
 Missing network access or an unsupported plan command is different from a
 privacy/authorization refusal. Do not use broader local credentials or rewrite
@@ -221,25 +235,15 @@ maintenance, or instructions/configuration tasks selected above.
 
 ### Default local RMR Engineer
 
-For new Redo product-development tasks, use
-`$HOME/.agents/skills/rmr-engineer/SKILL.md` and its lifecycle reference.
-This is the default; Brendan does not need to invoke it in each chat. Another
-explicitly selected workflow or an existing task's established workflow takes
-precedence. Investigations, data maintenance, manage scripts and
-instructions/configuration retain their separate task-type paths above.
-That workflow permits automatic architecture review and routine CI preparation,
-then requires one human approval of the proven candidate and its release plan.
-The automatic architecture path includes features with sourced requirements,
-a supported approach and no unresolved product choice or consequential technical
-uncertainty. Record the evidence and verdict. Honor explicit manual-review and
-planning-only requests.
-It defines the authorized merge, rollout, monitoring and mechanical cleanup.
-These scoped rules replace the separate routine permission gates below for
-that task. Mandatory provider reviews, explicit restrictions, checkout safety,
-environment choices and code-owner/validation-helper roles still apply.
-The supporting rules below apply within the selected workflow. Separate routine
-plan, behavior and CI permission gates below do not apply to RMR Engineer tasks;
-use its single human release gate after the required proof and checks instead.
+Use the active Redo checkout's `.agents/skills/rmr-engineer/SKILL.md` for new
+product-development tasks. Apply the setup and validation preferences in this
+document within that skill's workflow. Preserve any workflow the user already
+selected and the task types above.
+
+If the active branch predates the skill, load the tracked Redo copy and its
+references from a current Redo checkout or by reading a freshly fetched
+`origin/main` with Git. Resolve the skill's references from the same revision.
+Keep the task's checkout, branch and environment.
 
 Use the active task worktree's repository-managed
 `cloud-buddy` skill at `.agents/skills/cloud-buddy/SKILL.md` for local
@@ -273,11 +277,9 @@ and append the shared Cursor-agent runbook as the skill instructs. Git does not
 carry ignored files or the local conversation into worktrees or cloud agents
 automatically. Do not depend on cloud-delegate's overlay or brief generator.
 
-- Create the standalone HTML architecture plan and apply the selected workflow's
-  review policy. RMR Engineer uses automatic architecture review when its
-  criteria pass; ask only for unresolved choices or requested manual review.
-  Update the same walkthrough for implementation review. Existing approvals
-  count; do not request them again for unchanged scope.
+- Use the repository's architecture-review skill for the standalone HTML plan.
+  Update the same walkthrough for implementation review. Carry forward existing
+  approvals under the selected workflow.
 - Codex is the only code owner. Cursor reports failures and returns generated,
   formatting, or service-unblock fixes as patches for local review and commit.
   It does not commit or push application changes, even mechanical fixes, or
@@ -293,7 +295,6 @@ automatically. Do not depend on cloud-delegate's overlay or brief generator.
   substitute seeded data and call the original acceptance criterion passed.
 - Provide the selected proof for behavior review and inspect the final diff
   and affected callers. Use a hands-on demo when the change needs one.
-  RMR Engineer authorizes routine CI preparation after scoped checks pass.
   Merge, deployment and production writes require the applicable human release
   approval or separate authorization for their actual effects.
 - Return screenshots or a short demo recording for visible UI changes. For
@@ -303,52 +304,6 @@ automatically. Do not depend on cloud-delegate's overlay or brief generator.
 - Keep MR descriptions concise and preserve unrelated checkout work. Do not
   spawn helper agents unless the user or an applicable instruction requests it.
 
-## Delivery flow
-
-1. **Investigate and plan.** Read current source, relevant docs, existing reuse,
-   and selected validation playbooks. Establish intended behavior, scope,
-   meaningful failure cases, validation depth and exact required proof.
-   Produce the HTML plan and apply the selected workflow's architecture policy.
-   Under RMR Engineer, record the automated verdict and proceed when it passes.
-2. **Implement locally.** Use one task branch/worktree and one code owner.
-   Record the path, base SHA, branch, and owner. Write code and regression
-   coverage, review the complete diff, and commit only intended changes.
-3. **Start the buddy, push, and open a draft MR.** Start the buddy as soon as
-   the product-code scope is known, while local work continues. Use the
-   cloud-buddy brief template and shared Cursor-agent launch/watch helpers.
-   Name the validation depth, runtime, affected packages, expected behavior and
-   standing checks. Use the skill's `scripts/buddy.sh push` command subject to
-   the shared-branch rules below, then create the draft immediately. Do not
-   enable heavy CI until the scoped Cloud checks pass.
-4. **Iterate with Cursor.** Reuse the same buddy and runtime. After every push,
-   have it fetch the exact candidate SHA and run the standing checks. Send
-   additional questions through the shared followup helper and re-arm the
-   watcher. Complete the selected proof and independently inspect the returned
-   evidence. Apply suggested patches locally and push completed batches.
-5. **Prove behavior and review implementation.** Provide proof and reproduction
-   steps for Brendan, with verified access links when a live demo is needed.
-   Attach validation evidence directly to the MR.
-   Update the same HTML walkthrough with actual code, deviations, evidence,
-   and gaps. Fix findings and revalidate affected paths.
-6. **Complete final cloud checks.** Use the same buddy
-   for any remaining touched-package type checks, lint, generation, regression
-   proof, and required tests. Cursor returns patches under the personal
-   code-owner rule; Codex reviews, commits, and sends the resulting SHA back for
-   checks. Every required check must pass on the final candidate.
-7. **Prepare the release decision.** Under RMR Engineer, complete routine ready
-   state and CI preparation, then request approval of the proven candidate and
-   its release, observation and cleanup plan. Merge/auto-merge and deployment
-   follow that approval and mandatory provider reviews. Other explicitly selected
-   or established workflows retain their permission rules. Shared skill/playbook
-   changes need their own authorized MR; memory-folder updates need an explicit
-   request.
-
-Run the buddy's standing checks on each pushed candidate, including relevant
-builds, lint, types, regression coverage and the selected runtime proof. Keep
-checks scoped to what changed and verify that filtered test runs actually ran
-the intended tests. No local checks are implied by the skill's allowance for
-quick checks; the personal cloud-only preference above still applies.
-
 ## Worktrees, pushes, and setup
 
 Worktrees are for source editing; do not initialize local runtime dependencies,
@@ -356,6 +311,9 @@ Bazel output bases, or build caches. Preserve existing work and configuration.
 Make the private workflow readable in each task's local instructions without
 replacing its other overrides. Remove only safely saved, clean worktrees with
 cleanup direction; never delete dirty trees or caches automatically.
+
+Shared skill or playbook changes need their own authorized MR. Memory-folder
+updates require an explicit request.
 
 Use cloud-buddy's push helper and hook-specific switches instead of
 `git push --no-verify`. Keep hooks enabled globally. Preserve the personal

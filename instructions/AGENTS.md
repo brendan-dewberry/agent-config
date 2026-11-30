@@ -79,11 +79,9 @@ their glossary and ADR references to this personal documentation root.
 
 ## Redo Development Workflow
 
-Use [rmr-engineer](/Users/brendan/.agents/skills/rmr-engineer/SKILL.md) by default
-for Redo product-development planning and implementation, including bug fixes.
-Its automatic architecture review, scoped validation, CI preparation and one
-human release gate replace the personal workflow's separate routine permission
-gates. Do not ask Brendan to select it for each new chat.
+Use the active Redo checkout's `.agents/skills/rmr-engineer/SKILL.md` by default
+for product-development planning and implementation, including bug fixes. The
+personal workflow describes how to load the skill on older branches.
 
 Select the task type first. Investigations, data maintenance and manage scripts,
 instructions/configuration, and other explicitly selected or already established

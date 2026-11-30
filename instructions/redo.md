@@ -6,12 +6,10 @@ First select the task type and validation depth in
 [Brendan's personal workflow](/Users/brendan/.agents/workflows/redo-development.md).
 Investigations stay read-only. Data maintenance uses a short plan, dry run and
 focused checks without architecture approval or a full app stack by default.
-New product-development work defaults to
-[RMR Engineer](/Users/brendan/.agents/skills/rmr-engineer/SKILL.md), including
-automatic architecture review, scoped validation and one human release gate.
+New product-development work defaults to the active Redo checkout's
+`.agents/skills/rmr-engineer/SKILL.md`.
 Instructions/configuration and other explicitly selected or already established
-workflows retain their own paths. Do not require a separate RMR Engineer
-invocation for each new product-development chat.
+workflows retain their own paths.
 
 All Bazel, builds, types, lint, generation, dependency installation and
 application tests run in Cloud, including quick checks and manage scripts.
@@ -19,7 +17,8 @@ Choose Cloud checks with `Runtime: none`, or Cloud runtime proof using only the
 script, services or UI required by the acceptance checks. Use the repository's
 `cloud-buddy` skill as the local workflow's remote executor and reuse its VM.
 Preserve selected environments, stores and existing stacks. Local bounded,
-read-only Waypoint queries through an existing approved client can supply
+read-only Waypoint queries through `psql` with the Waypoint DSN from `conf.sh`
+(see the personal workflow's "Local Waypoint query" section) can supply
 required database evidence; PGMask access alone does not prove performance.
 Docs, skills and config that need only static checks can stay local.
 
