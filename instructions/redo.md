@@ -54,6 +54,17 @@ Preserve existing checkouts and uncommitted work.
   `output/<task>/walkthrough.html`) as local review artifacts. Never include
   them in commits or GitLab MR diffs.
 
+## Public API First
+
+- Expose new functionality through the public API (`redo/public/v3`) instead
+  of adding internal RPCs. Redo's own apps call the same public operations an
+  outside caller would.
+- Add an internal RPC only when the public API cannot serve the need, and
+  state the reason in the plan and the MR.
+- Before designing a public operation, read `redo/public/v3/AGENTS.md` and load
+  `.agents/skills/graphql-public-api/SKILL.md`. Design the data model first; the
+  operation follows from it.
+
 ## RPC Handlers
 
 - Put each RPC handler in its own kebab-case module named after the endpoint.

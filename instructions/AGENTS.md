@@ -123,6 +123,16 @@ this personal workflow.
 - Do not stash, reset, clean, or switch away from uncommitted changes without
   my explicit direction.
 
+## Agent Config Changes
+
+- When I ask to update my instructions, skills or workflows, the change lives
+  in `/Users/brendan/Repo/agent-config`, including edits reached through a
+  symlink such as `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` or a repository's
+  `AGENTS.local.md`. Commit and push it to `origin main` as part of the
+  request, without asking again.
+- Stage only the requested change. Leave other uncommitted work in that repo
+  unstaged and untouched, and say what remains uncommitted.
+
 ## RPC File Organization
 
 - Keep one RPC handler per server handler file, with the file named for that
