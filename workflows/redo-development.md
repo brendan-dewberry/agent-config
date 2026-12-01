@@ -47,6 +47,12 @@ Engineer automatically. Do not route investigations, data maintenance, manage
 scripts or instructions/configuration through that lifecycle. Honor another
 explicitly selected workflow and preserve an existing task's established path.
 
+Classify each new request, including a follow-up in the same chat. A request
+that adds or changes application behavior, such as a page, an RPC or a
+workflow, starts the product-development path even when the chat began as an
+investigation or data maintenance. Preserving an established path applies to
+continuing the same task, not to a new outcome.
+
 ### Investigation
 
 - Use current source, existing read-only tools and bounded queries. Gather
