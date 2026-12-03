@@ -88,7 +88,7 @@ instructions/configuration, and other explicitly selected or already established
 workflows keep their own paths. Preserve an existing task's workflow, approvals,
 repository requirements, code owner and selected environment on continuation.
 
-For Redo tasks in either local checkout, read and follow
+For Redo tasks in any local Redo checkout or worktree, read and follow
 [Brendan's agentic development workflow](/Users/brendan/.agents/workflows/redo-development.md).
 Select its task type before applying environment or review requirements.
 Investigations are read-only. Data cleanup, backfills and manage scripts use

@@ -2,7 +2,7 @@
 
 Personal workflow, agreed October 3 and updated November 17, 2026.
 This canonical document is versioned in Brendan's private `agent-config`
-repository and applies to both Redo checkouts. It is installed at
+repository and applies to every local Redo checkout and worktree. It is installed at
 `$HOME/.agents/workflows/redo-development.md`. The previous Redo-local path is
 an ignored symlink to this file.
 
@@ -275,6 +275,20 @@ skill's lightweight shell/API helpers. No local Bazel, Scurry, dependency
 installation, lint, type checks, tests, or services unless Brendan explicitly
 chooses an exception. Write meaningful regression coverage locally and run it
 in the cloud.
+
+### RMR public API v3 work
+
+If the task adds or changes RMR functionality in `redo/public/v3`, or continues
+one of those MRs, use the migration board. Follow
+[RMR public API migration board](/Users/brendan/Repo/agent-config/workflows/rmr-public-api-board.md):
+
+- Claim the MR or capability when you start.
+- Post your question before you stop to wait for Brendan.
+- Clear it once Brendan answers.
+- Release the claim when the work merges or is dropped.
+
+The thread that owns the work posts. Its subagents and delegates do not. This
+also applies when you continue a thread that started before this rule.
 
 ## Personal rules for cloud briefs
 
