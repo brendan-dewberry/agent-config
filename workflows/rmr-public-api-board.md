@@ -25,17 +25,33 @@ Claim, in `claims`:
 Status, in `agents`, key `t3:tracking`:
 
 ```json
-{"agent": "t3:tracking", "title": "<exact T3 thread title>", "threadId": "<T3 thread id, if known>",
+{"agent": "t3:tracking", "name": "Tracking", "title": "<exact T3 thread title>", "threadId": "<T3 thread id, if known>",
  "state": "working", "task": "<one sentence>", "mr": 80857, "updatedAt": "<now>", "needsBrendan": []}
 ```
 
+`name` is one to three plain words for the work. The board shows it under the
+thread's circle.
+
 **Before you stop to wait for Brendan.** Set `state` to `waiting` and add one
-entry to `needsBrendan` for each question or review:
+entry to `needsBrendan` for each question:
 
 ```json
 {"text": "<the question, under 80 characters>", "detail": "<what Brendan needs to know to answer>",
  "recommendation": "<your recommended answer>", "mr": 80857, "since": "<now>"}
 ```
+
+Any question puts the thread under "Needs you" on the board. When there is no
+question, one entry for the MR with a `kind` puts it in the right place:
+
+- `"kind": "review"` when the MR is ready, its pipeline passed and no review
+  thread is open. Ignore a failed `redont-approval-check`, which fails until
+  someone approves. Say in `text` who needs to review it.
+- `"kind": "merge"` when GitLab's `detailed_merge_status` is `mergeable`.
+  Replace the `review` entry with it.
+
+Remove the entry when neither is true. A failed pipeline, an open review thread
+or a conflict is work for the thread, or a question if only Brendan can settle
+it.
 
 Ask in the thread as usual too. Brendan answers there. Do not write to
 `decisions`: RMR Lead hands those answers to Porter.
