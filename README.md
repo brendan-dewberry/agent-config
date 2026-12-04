@@ -29,6 +29,7 @@ files in this repository and use Git to track changes over time.
 | `domain-modeling` | Clarify domain terminology and document decisions | Bundled glossary and ADR formats |
 | `redo-agents-api` | Inspect and manage Redo Agents through its authenticated HTTP API | Local Redo Agents API key |
 | `launchdarkly` | Read, evaluate and update Redo flags through the LaunchDarkly REST API | AWS CLI production profile or exported LaunchDarkly access token |
+| `datadog-monitors` | Create and change Datadog monitors using Redo's repository infrastructure | Redo checkout and Datadog read access |
 | `orchestrator` | Coordinate shared planning, delegated work, integration and completion | Host agent tools; chat tools when separate chats are requested |
 
 Use `Use an orchestrator for this task`, `Act as the orchestrator for these
