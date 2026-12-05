@@ -24,12 +24,23 @@ monitor changes in the repo so the deployment owns their lifecycle.
    appropriate to that signal and its owner.
 3. Add the stable key and definition to the owning package. Read
    `monitoring/datadog/infra/src/query.ts` and the product's tests for current
-   query support. Reuse existing access logs or metrics where they cover the
-   signal. For application alert events, use the existing alert-key logging
-   path. For an existing log search, make sure the rendered query can match
-   records that carry no `@alertKey`.
-4. Check the rendered monitor query and manifest. Run the touched packages'
-   tests and lint in Cloud under the Redo workflow. Attach the replay and
-   validation evidence to the MR. After an authorized deployment, read the
-   live monitor by its `monitor_key` tag and check the query, threshold and
-   destinations.
+   query support. For log monitors on application events Redo controls, emit
+   `alertKey` at the log call using the shared constant from the owning
+   `*-monitor-keys` package. Keep the default query behavior so the monitor
+   builder adds the `@alertKey` filter. Use structured fields for any further
+   filtering. Keep the message text free to change.
+4. Emit the key on the event the monitor counts. For a failure monitor, tag
+   the failure. For a monitor that alerts when successful runs stop, tag the
+   successful completion. Include an explicit no-work outcome only when it
+   counts as healthy. Check rollout order so the monitor has keyed events
+   available when it starts evaluating missing data.
+5. Reuse existing metrics or structured access logs where they cover the
+   signal. For logs without an application alert key, use
+   `requireAlertKey: false` and match stable fields such as service, route,
+   and status code.
+6. For keyed monitors, test that the emitter uses the shared key for the
+   intended outcome and that the rendered query matches it. Check the manifest.
+   Run the touched packages' tests and lint in Cloud under the Redo workflow.
+   Attach the replay and validation evidence to the MR. After an authorized
+   deployment, read the live monitor by its `monitor_key` tag and check the
+   query, threshold and destinations.
