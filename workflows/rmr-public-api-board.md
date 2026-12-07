@@ -63,6 +63,12 @@ you push or finish a step.
 **When the work merges or is dropped.** Add `releasedAt` to each of your
 claims, set `state` to `idle`, and empty `needsBrendan`.
 
+**When Brendan closes a thread.** Its status document has `state: "closed"`
+and a `closedAt`, and the board hides it. Leave that document and its claims
+as they are: never reopen it, add questions or `review` and `merge` entries,
+or change its claims, even when the thread still has an unanswered question.
+Only Brendan reopens one.
+
 ## How to write it
 
 Call `fridge_list_store_documents` or `fridge_get_store_document` to read and
