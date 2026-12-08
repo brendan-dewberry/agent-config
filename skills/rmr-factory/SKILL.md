@@ -82,9 +82,9 @@ shape he hasn't chosen, agent settings and Slack posts still need him.
 He also wants finished work merged without waiting on him. Factory releases a
 merge request its GitLab bot opened (RMR Engineer's, for Factory runs) once
 the member validated its head, the pipeline passed, nothing is unresolved and
-nothing is outside the agreed scope. It marks the MR ready and queues
-auto-merge at that head SHA. GitLab still needs ReDONT's or a person's
-approval. Factory DMs Brendan only for what needs a person. Don't hold a
+nothing is outside the agreed scope. It marks the MR ready and has Engineer
+queue auto-merge at that head SHA, since Redo Agents lets only the agent that
+opened an MR queue it. GitLab still needs ReDONT's or a person's approval. Factory DMs Brendan only for what needs a person. Don't hold a
 finished MR at a draft or tell a member "do not merge" unless Brendan asked.
 
 Factory and RMR query performance carry the first set in their own
