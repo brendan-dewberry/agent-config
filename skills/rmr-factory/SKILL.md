@@ -6,8 +6,9 @@ description: Coordinate Brendan's RMR Factory (the Redo agent `rmr-factory`) fro
 # RMR Factory
 
 RMR Factory is a Redo Agent that hands Brendan's RMR engineering work to
-member agents (RMR Engineer, RMR query performance, Porter) and DMs him when
-they need a person. Brendan runs it from T3:
+member agents (RMR Engineer, RMR query performance, Porter) and DMs the
+assignee of the work's Linear ticket when it needs a person. Brendan runs it
+from T3:
 
 - **The arbiter thread**, "RMR Factory Orchestrator"
   (`f0d288a9-558e-42b5-ba74-2d5044138628`), owns every Factory run unless
@@ -48,6 +49,12 @@ Factory to hand the work to the member. Never start a member through the API.
 A member run with no Factory parent never reaches the board check, the
 `#rmr-eng` relay or the cost comments, and Porter now refuses direct starts.
 
+Every brief that starts work names its RMR Linear ticket, or the work's owner
+("Owner: Brendan Dewberry") so Factory can create a ticket assigned to them.
+Factory starts no member without a ticket that has an assignee, and it DMs
+that assignee whenever the work needs a person. A brief with neither comes
+back asking for one.
+
 `send` also accepts a member run id and claims the Factory run that started
 it. `--dry-run` shows what would be sent and claimed without doing either.
 
@@ -87,7 +94,8 @@ the member marks it ready and queues auto-merge at that head SHA. Redo Agents
 lets only the agent that opened an MR queue it, so Factory asks that member
 when it isn't queued. GitLab still needs an approval: ReDONT approves low-risk
 Engineer and query performance MRs, and Porter's need a person. Factory DMs
-Brendan only for what needs a person. Don't hold a finished MR at a draft or
+the ticket's assignee, or Brendan for work with no ticket such as Porter's, only
+for what needs a person. Don't hold a finished MR at a draft or
 tell a member "do not merge" unless Brendan asked.
 
 Factory, Porter and RMR query performance carry these rules in their own
