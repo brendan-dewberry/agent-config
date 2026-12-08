@@ -76,12 +76,21 @@ send running status.
 
 Brendan approved these on 2026-12-08 for Factory runs: rebase their own
 drafts, push review fixes, and add `ready-for-ci` once the Cloud type, lint
-and unit checks pass, then follow the pipeline. Merges, scope changes, public
-API shape, agent settings and Slack posts still need him.
+and unit checks pass, then follow the pipeline. Scope changes, a public API
+shape he hasn't chosen, agent settings and Slack posts still need him.
 
-Factory and RMR query performance carry this in their own instructions.
-Include it in briefs for new runs. Don't name "one draft MR" as a brief's
-delivery: RMR Engineer treats that as a restriction and stops at a draft.
+He also wants finished work merged without waiting on him. Factory releases a
+merge request its GitLab bot opened (RMR Engineer's, for Factory runs) once
+the member validated its head, the pipeline passed, nothing is unresolved and
+nothing is outside the agreed scope. It marks the MR ready and queues
+auto-merge at that head SHA. GitLab still needs ReDONT's or a person's
+approval. Factory DMs Brendan only for what needs a person. Don't hold a
+finished MR at a draft or tell a member "do not merge" unless Brendan asked.
+
+Factory and RMR query performance carry the first set in their own
+instructions; Factory alone carries the release rule. Include both in briefs
+for new runs. Don't name "one draft MR" as a brief's delivery: RMR Engineer
+treats that as a restriction and stops at a draft.
 
 ## Keep one check
 
