@@ -79,16 +79,19 @@ drafts, push review fixes, and add `ready-for-ci` once the Cloud type, lint
 and unit checks pass, then follow the pipeline. Scope changes, a public API
 shape he hasn't chosen, agent settings and Slack posts still need him.
 
-He also wants finished work merged without waiting on him. Factory releases a
-merge request its GitLab bot opened (RMR Engineer's, for Factory runs) once
-the member validated its head, the pipeline passed, nothing is unresolved and
-nothing is outside the agreed scope. It marks the MR ready and has Engineer
-queue auto-merge at that head SHA, since Redo Agents lets only the agent that
-opened an MR queue it. GitLab still needs ReDONT's or a person's approval. Factory DMs Brendan only for what needs a person. Don't hold a
-finished MR at a draft or tell a member "do not merge" unless Brendan asked.
+He also wants finished work merged without waiting on him. This covers every
+member's MR: RMR Engineer's, Porter's and RMR query performance's (all
+authored by Factory's GitLab bot). Once the member validated its head, the
+pipeline passed, nothing is unresolved and nothing is outside the agreed scope,
+the member marks it ready and queues auto-merge at that head SHA. Redo Agents
+lets only the agent that opened an MR queue it, so Factory asks that member
+when it isn't queued. GitLab still needs an approval: ReDONT approves low-risk
+Engineer and query performance MRs, and Porter's need a person. Factory DMs
+Brendan only for what needs a person. Don't hold a finished MR at a draft or
+tell a member "do not merge" unless Brendan asked.
 
-Factory and RMR query performance carry the first set in their own
-instructions; Factory alone carries the release rule. Include both in briefs
+Factory, Porter and RMR query performance carry these rules in their own
+instructions. Include both in briefs
 for new runs. Don't name "one draft MR" as a brief's delivery: RMR Engineer
 treats that as a restriction and stops at a draft.
 
