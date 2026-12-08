@@ -1,0 +1,82 @@
+"""Shared pieces of the RMR Factory scripts: the Redo Agents API client and the
+routes file that says which T3 thread owns each Factory run's updates.
+
+State lives outside this repository, in RMR_FACTORY_STATE_DIR or
+~/Documents/rmr-factory. The API key comes from REDO_AGENTS_API_KEY or
+~/.config/redo-agents/api-key and is never printed.
+"""
+
+import fcntl
+import json
+import os
+import urllib.request
+from contextlib import contextmanager
+from datetime import datetime, timezone
+
+API = "https://agents.redo.builders"
+FACTORY_AGENT_ID = "27ee6a6f-19c0-4be7-a1d0-1cb1b66efaec"
+STATE_DIR = os.environ.get("RMR_FACTORY_STATE_DIR") or os.path.expanduser("~/Documents/rmr-factory")
+ROUTES_PATH = os.path.join(STATE_DIR, "routes.json")
+
+
+def read_key():
+    key = os.environ.get("REDO_AGENTS_API_KEY", "").strip()
+    if not key:
+        with open(os.path.expanduser("~/.config/redo-agents/api-key")) as f:
+            key = f.read().strip()
+    return key
+
+
+def request(method, path, body=None, idempotency_key=None):
+    """Call the Redo Agents API and return the parsed JSON response.
+
+    HTTP errors raise urllib.error.HTTPError; the caller decides what a
+    failure means.
+    """
+    headers = {"Authorization": "Bearer " + read_key()}
+    data = None
+    if body is not None:
+        headers["Content-Type"] = "application/json"
+        data = json.dumps(body).encode()
+    if idempotency_key:
+        headers["Idempotency-Key"] = idempotency_key
+    req = urllib.request.Request(API + path, data=data, headers=headers, method=method)
+    with urllib.request.urlopen(req, timeout=30) as response:
+        return json.load(response)
+
+
+def now_iso():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def load_routes():
+    with open(ROUTES_PATH) as f:
+        return json.load(f)
+
+
+def thread_for(run_id, routes):
+    """The thread that owns a Factory run's updates, or the default thread."""
+    return (routes.get("runs", {}).get(run_id) or {}).get("thread") or routes["default"]
+
+
+@contextmanager
+def editing_routes():
+    """Yield the routes for editing and save them atomically under a lock."""
+    with open(ROUTES_PATH + ".lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        routes = load_routes()
+        yield routes
+        tmp = ROUTES_PATH + ".tmp"
+        with open(tmp, "w") as f:
+            json.dump(routes, f, indent=2)
+            f.write("\n")
+        os.replace(tmp, ROUTES_PATH)
+
+
+def set_owner(routes, run_id, thread_id, label=None):
+    """Make thread_id the owner of run_id. The default thread needs no entry."""
+    runs = routes.setdefault("runs", {})
+    if thread_id == routes["default"]:
+        runs.pop(run_id, None)
+        return
+    runs[run_id] = {"thread": thread_id, "label": label or (runs.get(run_id) or {}).get("label"), "since": now_iso()}
