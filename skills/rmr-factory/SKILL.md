@@ -17,7 +17,8 @@ from T3:
   owns the runs it messages.
 - **The check.** The T3 scheduled task "RMR Factory check" runs
   `scripts/watch.py --once` every 15 minutes and sends each event to the
-  thread that owns its Factory run.
+  thread that owns its Factory run. When that thread is archived, the check
+  sends the event to the arbiter instead and releases the run to it.
 
 State lives in `~/Documents/rmr-factory`: `routes.json` says which thread owns
 which run, `watch-state.json` holds the watcher's cursors, and
@@ -60,7 +61,8 @@ it. `--dry-run` shows what would be sent and claimed without doing either.
 
 The most recent thread to message a run owns its updates. When a fork is
 finished with a run (it merged, was dropped or went back to the arbiter),
-release it.
+release it. A fork archived without releasing loses its runs to the arbiter
+at each run's next event; a settled fork keeps them.
 
 ## Handle "[Factory check]" messages
 
