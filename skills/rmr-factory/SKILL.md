@@ -43,6 +43,11 @@ python3 -I $R release <run id>                           # give it back to the a
 python3 -I $R routes
 ```
 
+Start member work, Porter's included, with `relay.py start`: the brief asks
+Factory to hand the work to the member. Never start a member through the API.
+A member run with no Factory parent never reaches the board check, the
+`#rmr-eng` relay or the cost comments, and Porter now refuses direct starts.
+
 `send` also accepts a member run id and claims the Factory run that started
 it. `--dry-run` shows what would be sent and claimed without doing either.
 
