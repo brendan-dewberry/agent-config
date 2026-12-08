@@ -7,6 +7,8 @@ Imported from Lauren Tan's pstack plugin on 2026-11-19.
 - License: MIT, included in `LICENSE`.
 
 The local copy resolves installed skills to their editable sources and
-acknowledges when part of the active conversation is unavailable. Codex
+acknowledges when part of the active conversation is unavailable. It loads
+`writing-for-agents` before proposing edits, as Matt Pocock's `retro` skill
+does. Codex
 metadata mirrors the upstream explicit invocation setting. The review and
 approval steps follow the upstream skill.
