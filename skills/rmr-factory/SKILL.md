@@ -79,29 +79,16 @@ A catch-up lists only what is waiting on Brendan, and each item is decidable
 from the message alone: the question, the options and a recommendation. Don't
 send running status.
 
-## Standing approvals
+## Approvals and merging
 
-Brendan approved these on 2026-12-08 for Factory runs: rebase their own
-drafts, push review fixes, and add `ready-for-ci` once the Cloud type, lint
-and unit checks pass, then follow the pipeline. Scope changes, a public API
-shape he hasn't chosen, agent settings and Slack posts still need him.
+The agents' own instructions on Redo Agents define what they may do without a
+person, including Brendan's standing approvals and auto-merge. Don't restate
+those rules here or in briefs. When Brendan changes one, change the agents'
+instructions.
 
-He also wants finished work merged without waiting on him. This covers every
-member's MR: RMR Engineer's, Porter's and RMR query performance's (all
-authored by Factory's GitLab bot). Once the member validated its head, the
-pipeline passed, nothing is unresolved and nothing is outside the agreed scope,
-the member marks it ready and queues auto-merge at that head SHA. Redo Agents
-lets only the agent that opened an MR queue it, so Factory asks that member
-when it isn't queued. GitLab still needs an approval: ReDONT approves low-risk
-Engineer and query performance MRs, and Porter's need a person. Factory DMs
-the ticket's assignee, or Brendan for work with no ticket such as Porter's, only
-for what needs a person. Don't hold a finished MR at a draft or
-tell a member "do not merge" unless Brendan asked.
-
-Factory, Porter and RMR query performance carry these rules in their own
-instructions. Include both in briefs
-for new runs. Don't name "one draft MR" as a brief's delivery: RMR Engineer
-treats that as a restriction and stops at a draft.
+In a brief, don't add limits such as "keep it a draft" or "do not merge"
+unless Brendan asked, and don't name "one draft MR" as the delivery: RMR
+Engineer treats that as a restriction and stops at a draft.
 
 ## Keep one check
 
