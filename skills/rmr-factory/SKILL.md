@@ -77,6 +77,13 @@ instructions. For each event:
   each one in the catch-up with a recommendation; don't relay an answer
   yourself.
 
+Before telling Brendan an MR is ready, green or waiting on his look, read it
+in GitLab yourself: `glab api projects/86134161/merge_requests/<iid>` for its
+draft state, head pipeline and `detailed_merge_status`, plus `/discussions`
+and `/approvals`. A handback's summary is not evidence. Every unresolved thread
+blocks the merge, bot suggestions included, so send open bot threads back to
+the member through relay.py instead of reporting the MR as ready.
+
 A catch-up lists only what is waiting on Brendan, and each item is decidable
 from the message alone: the question, the options and a recommendation. Don't
 send running status.
