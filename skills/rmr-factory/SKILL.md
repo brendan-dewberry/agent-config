@@ -1,6 +1,6 @@
 ---
 name: rmr-factory
-description: Coordinate Brendan's RMR Factory (the Redo agent `rmr-factory`) from T3 threads. Use whenever a thread messages or starts a Factory run, relays Brendan's decision to Factory or one of its members, handles a "[Factory check]" message, or forks to discuss Factory work. Messages go through relay.py so the run's later updates come back to the right thread.
+description: Coordinate Brendan's RMR Factory (the Redo agent `rmr-factory`, named RMR Lead in Redo Agents) from T3 threads. Use whenever a thread messages or starts a Factory run, relays Brendan's decision to Factory or one of its members, handles a "[Factory check]" message, or forks to discuss Factory work. Messages go through relay.py so the run's later updates come back to the right thread.
 ---
 
 # RMR Factory

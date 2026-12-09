@@ -1,6 +1,6 @@
 # Brendan's agentic development workflow
 
-Personal workflow, agreed October 3 and updated November 17, 2026.
+Personal workflow, agreed October 3 and updated December 9, 2026.
 This canonical document is versioned in Brendan's private `agent-config`
 repository and applies to every local Redo checkout and worktree. It is installed at
 `$HOME/.agents/workflows/redo-development.md`. The previous Redo-local path is
@@ -32,7 +32,7 @@ still apply.
 | --- | --- | --- |
 | Investigation | Diagnose behavior, query data, explain a failure or produce a candidate report | Read-only investigation below |
 | Data maintenance | Data cleanup, backfills, repairs and manage scripts using existing schemas and domain operations | Data maintenance below |
-| Product development | Change ongoing application behavior, APIs, UI, schemas or infrastructure | Local RMR Engineer by default, with the product-development rules below |
+| Product development | Change ongoing application behavior, APIs, UI, schemas or infrastructure, including RMR public API v3 work | An RMR Lead run, with the product-development rules below |
 | Instructions and configuration | Personal workflows, skills, docs and agent configuration | Edit locally and check the changed instructions or configuration |
 | Explicit or established workflow | A task with another selected workflow or an existing workflow on continuation | Preserve that workflow and its scoped authorization |
 
@@ -42,9 +42,9 @@ TypeScript in the product repository. A new recurring scheduler, production
 endpoint, schema migration or change to shared application behavior does.
 Separate a mixed task into scoped parts and apply the appropriate path to each.
 An investigation that finds a product bug can finish its diagnosis before
-starting the product change. New Redo product-development work uses local RMR
-Engineer automatically. Do not route investigations, data maintenance, manage
-scripts or instructions/configuration through that lifecycle. Honor another
+starting the product change. New Redo product-development work goes to RMR
+Lead automatically. Investigations, data maintenance, manage scripts and
+instructions/configuration stay in this thread on their own paths. Honor another
 explicitly selected workflow and preserve an existing task's established path.
 
 Classify each new request, including a follow-up in the same chat. A request
@@ -235,16 +235,50 @@ available. This workflow does not introduce a Helm or local-worker bridge.
 
 ## Product development workflow and precedence
 
-The rest of this document applies to product development and its cloud
-validation. It does not impose those stages on investigation, data
-maintenance, or instructions/configuration tasks selected above.
+New product-development work goes to RMR Lead. The sections from "Local
+implementation" to the end of this document apply only to product work
+implemented in this thread. They do not impose those stages on investigation,
+data maintenance, or instructions/configuration tasks selected above.
 
-### Default local RMR Engineer
+### Start the work with RMR Lead
 
-Use the active Redo checkout's `.agents/skills/rmr-engineer/SKILL.md` for new
-product-development tasks. Apply the setup and validation preferences in this
-document within that skill's workflow. Preserve any workflow the user already
-selected and the task types above.
+RMR Lead is the Redo agent `rmr-factory`. It hands the work to its members,
+such as RMR Engineer for product changes and Porter for public API migration
+work. Their instructions on Redo Agents set the architecture, proof, approval
+and merge rules. Load the `rmr-factory` skill and start the run with its
+`relay.py start`. The skill covers the ticket or owner a brief names, which
+thread owns the run and how to handle the events that come back.
+
+Write the brief from the request: the outcome, acceptance requirements,
+evidence already gathered and decisions Brendan has already made, such as an
+approval, environment or Dev Store. When an investigation in this thread found
+the bug, put its findings in the brief.
+
+### RMR public API v3 work
+
+New work that adds or changes RMR functionality in `redo/public/v3` also goes
+to RMR Lead. Porter works from the
+[RMR public API migration board](/Users/brendan/Repo/agent-config/workflows/rmr-public-api-board.md)
+and skips anything another agent has claimed, so a thread that hands v3 work
+to RMR Lead leaves the board to RMR Lead and its members.
+
+A thread that implements v3 work itself, such as one continuing an existing v3
+MR locally, uses the migration board:
+
+- Claim the MR or capability when you start.
+- Post your question before you stop to wait for Brendan.
+- Clear it once Brendan answers.
+- Release the claim when the work merges or is dropped.
+
+The thread that owns the work posts. Its subagents and delegates do not. This
+also applies when you continue a thread that started before this rule.
+
+### Local implementation
+
+Product work stays in this thread when it continues an established local task,
+or when Brendan explicitly chooses local implementation. Use the active Redo
+checkout's `.agents/skills/rmr-engineer/SKILL.md` for it. Apply the setup and
+validation preferences in this document within that skill's workflow.
 
 If the active branch predates the skill, load the tracked Redo copy and its
 references from a current Redo checkout or by reading a freshly fetched
@@ -275,20 +309,6 @@ skill's lightweight shell/API helpers. No local Bazel, Scurry, dependency
 installation, lint, type checks, tests, or services unless Brendan explicitly
 chooses an exception. Write meaningful regression coverage locally and run it
 in the cloud.
-
-### RMR public API v3 work
-
-If the task adds or changes RMR functionality in `redo/public/v3`, or continues
-one of those MRs, use the migration board. Follow
-[RMR public API migration board](/Users/brendan/Repo/agent-config/workflows/rmr-public-api-board.md):
-
-- Claim the MR or capability when you start.
-- Post your question before you stop to wait for Brendan.
-- Clear it once Brendan answers.
-- Release the claim when the work merges or is dropped.
-
-The thread that owns the work posts. Its subagents and delegates do not. This
-also applies when you continue a thread that started before this rule.
 
 ## Personal rules for cloud briefs
 

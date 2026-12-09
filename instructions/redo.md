@@ -6,8 +6,10 @@ First select the task type and validation depth in
 [Brendan's personal workflow](/Users/brendan/.agents/workflows/redo-development.md).
 Investigations stay read-only. Data maintenance uses a short plan, dry run and
 focused checks without architecture approval or a full app stack by default.
-New product-development work defaults to the active Redo checkout's
-`.agents/skills/rmr-engineer/SKILL.md`.
+New product-development work, RMR public API v3 work included, goes to RMR
+Lead (the Redo agent `rmr-factory`) through the `rmr-factory` skill. An
+established local task, or product work Brendan explicitly keeps local, uses
+the active Redo checkout's `.agents/skills/rmr-engineer/SKILL.md`.
 Instructions/configuration and other explicitly selected or already established
 workflows retain their own paths.
 

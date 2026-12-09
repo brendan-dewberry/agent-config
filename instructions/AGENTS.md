@@ -79,9 +79,12 @@ their glossary and ADR references to this personal documentation root.
 
 ## Redo Development Workflow
 
-Use the active Redo checkout's `.agents/skills/rmr-engineer/SKILL.md` by default
-for product-development planning and implementation, including bug fixes. The
-personal workflow describes how to load the skill on older branches.
+Send new product-development work, including bug fixes and RMR public API v3
+work, to RMR Lead (the Redo agent `rmr-factory`) with the `rmr-factory` skill.
+Product work that continues an established local task, or that Brendan
+explicitly keeps local, uses the active Redo checkout's
+`.agents/skills/rmr-engineer/SKILL.md`. The personal workflow describes both
+paths and how to load the skill on older branches.
 
 Select the task type first. Investigations, data maintenance and manage scripts,
 instructions/configuration, and other explicitly selected or already established
@@ -102,11 +105,11 @@ approved client. Settings changes and production writes still need
 authorization for their actual effects. Follow the workflow's database-access
 rules; PGMask access alone does not establish production performance proof.
 
-For product-development planning and implementation walkthroughs, use the active
-checkout's `.agents/skills/architecture-review/SKILL.md`. Honor approvals and
-environment choices already given in the conversation. Include the applicable
-workflow in cloud handoff briefs because the Redo repository does not contain
-this personal workflow.
+For product work implemented locally, use the active checkout's
+`.agents/skills/architecture-review/SKILL.md` for planning and implementation
+walkthroughs. Honor approvals and environment choices already given in the
+conversation. Include the applicable workflow in cloud handoff briefs because
+the Redo repository does not contain this personal workflow.
 
 ## Merge Request Links
 
