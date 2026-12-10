@@ -72,10 +72,14 @@ instructions. For each event:
 - **Routine**, such as a member's handback to review, feedback to relay
   within approved scope or a member to unblock: do it.
 - **Needs Brendan:** add it to a catch-up.
-- **Porter decisions** (DM text starting "Porter needs a decision"): Brendan
-  answers in Slack or on the board, and Factory records the answer. Summarize
-  each one in the catch-up with a recommendation; don't relay an answer
-  yourself.
+- **Porter decisions** (DM text starting "Porter needs a decision"): add each
+  to the catch-up with its options and a recommendation. When Brendan answers
+  in the thread, send his answer to the Factory run with relay.py: the
+  decision id, the option and his words. Factory records it on the board and
+  passes it to Porter. He can also answer in Slack or on the board.
+
+Send Porter's answers and any direction for it to its Factory run, not to
+Porter's own run: Porter takes direction only from RMR Lead.
 
 Before telling Brendan an MR is ready, green or waiting on his look, read it
 in GitLab yourself: `glab api projects/86134161/merge_requests/<iid>` for its
