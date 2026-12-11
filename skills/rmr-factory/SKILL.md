@@ -16,7 +16,7 @@ from T3:
 - **Forks.** Brendan forks a chat when a topic needs back-and-forth. A fork
   owns the runs it messages.
 - **The check.** The T3 scheduled task "RMR Factory check" runs
-  `scripts/watch.py --once` every 15 minutes and sends each event to the
+  `scripts/watch.py --once` every 5 minutes and sends each event to the
   thread that owns its Factory run. When that thread is archived, the check
   sends the event to the arbiter instead and releases the run to it.
 
