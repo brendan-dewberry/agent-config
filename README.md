@@ -35,6 +35,7 @@ files in this repository and use Git to track changes over time.
 | `datadog-monitors` | Create and change Datadog monitors using Redo's repository infrastructure | Redo checkout and Datadog read access |
 | `orchestrator` | Coordinate shared planning, delegated work, integration and completion | Host agent tools; chat tools when separate chats are requested |
 | `rmr-factory` | Run RMR Factory from T3: message Factory runs through `relay.py`, route their updates to the thread that owns them, catch-ups and standing approvals | Local Redo Agents API key; state in `~/Documents/rmr-factory`; the "RMR Factory check" T3 scheduled task |
+| `weekly-report` | Draft the Friday RMR weekly update from the metrics board, Slack and Factory data | Redo unified MCP (Slack, Fridge) |
 
 Use `Use an orchestrator for this task`, `Act as the orchestrator for these
 chats`, or `$orchestrator` to select the orchestration workflow. The orchestrator
