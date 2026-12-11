@@ -155,6 +155,13 @@ Use existing Cloud Buddy capabilities rather than creating another validator:
 - For local implementation, start or reuse Buddy when code needs Cloud checks
   or execution. Buddy does not imply a Dev Store or browser session. Docs and
   skills that need only static checks do not need Buddy.
+- Give each MR its own buddy topic and send that MR's later pushes to the same
+  topic. When several MRs are ready at once, such as a stack, start one buddy
+  per MR so their checks run side by side; a buddy holding several MRs checks
+  them one after another.
+- Start a round only on a final head: self-review done and its fixes committed.
+  A push while a round runs supersedes it and discards its results, so wait for
+  the report and batch fixes into one push.
 - For an agent already implementing in Cloud, use its existing VM for routine
   checks when its workflow permits. A second helper is needed only for a
   required independent review, missing capability/runtime or useful parallel
@@ -377,7 +384,7 @@ A terminal agent status or a report alone is not a pass. Check expected versus
 actual behavior, required items, tested SHA, and unresolved blockers. Mock UI
 proof cannot establish backend persistence or correctness.
 
-Reuse the same Cursor buddy/runtime across iterations and final checks. Require
+Reuse the MR's buddy/runtime across its iterations and final checks. Require
 proof for the current SHA; evidence retained from an older SHA remains labeled
 with that revision. Changes affecting accepted behavior return to hands-on
 acceptance. Keep a small task record of approvals, agent/run IDs, paths, branch,
