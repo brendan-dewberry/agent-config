@@ -49,6 +49,11 @@ without a restart:
 }
 ```
 
+T3 keeps the model menu from the adapter's last session check, so a change to
+the agent list shows after T3 checks again. Editing the instance's settings
+makes it check. To keep an agent in the menu, add it under `config`:
+`"customModels": [{ "slug": "rmr-factory", "name": "RMR Lead" }]`.
+
 To start a thread from the command line:
 
 ```sh
