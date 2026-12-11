@@ -14,6 +14,8 @@ files in this repository and use Git to track changes over time.
   license so upstream updates can be reviewed deliberately.
 - `scripts/`: personal command-line tools. Executable files are installed into
   `$HOME/.local/bin`.
+- `tools/`: programs other apps run by path, not installed on `PATH`.
+  `tools/redo-agents-acp/` connects T3 Code threads to Redo Agents Works.
 - `config/`: selected agent settings and setup notes.
 - `install.sh`: creates links from agent configuration locations to this repo.
 
