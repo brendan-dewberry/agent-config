@@ -38,9 +38,6 @@ AGENTS_CACHE_SECONDS = 3600
 RECENT_AGENT_LIMIT = 15
 
 GENERAL = "general"
-# New Factory runs start through the rmr-factory skill's relay.py, which records
-# the T3 thread that owns their updates and checks the brief names a ticket.
-PICKER_EXCLUDED = {"rmr-factory"}
 LOCAL_PREFIX = "t3-"
 POLL_SECONDS = 1.0
 STATUS_CHECK_SECONDS = 15.0
@@ -171,10 +168,7 @@ def startable_agents():
             cursor = page.get("nextCursor")
             if not cursor:
                 break
-        recent = sorted(
-            (slug for slug in counts if slug in startable and slug != GENERAL and slug not in PICKER_EXCLUDED),
-            key=lambda slug: -counts[slug],
-        )
+        recent = sorted((slug for slug in counts if slug in startable and slug != GENERAL), key=lambda slug: -counts[slug])
         agents = general + [{"slug": slug, "name": startable[slug]} for slug in recent[:RECENT_AGENT_LIMIT]]
     except ApiError as error:
         log("agent list unavailable: %s" % error)

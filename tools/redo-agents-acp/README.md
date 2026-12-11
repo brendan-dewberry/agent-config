@@ -5,8 +5,8 @@ Works. T3 starts it through its generic ACP driver, so Redo Agents appears as a
 provider next to Claude and Codex.
 
 - The model menu lists Redo agents: General, then the API-startable agents you
-  ran most often. RMR Lead is left out because new Factory runs start through
-  the `rmr-factory` skill's `relay.py`.
+  ran most often. A Factory run started here isn't recorded in `relay.py`'s
+  routes, so the Factory check also sends its updates to the arbiter thread.
 - The first message in a thread starts a Work with the chosen agent. Later
   messages go to the same Work. When the Work has one pending question, your
   message answers it.
