@@ -50,6 +50,15 @@ Factory to hand the work to the member. Never start a member through the API.
 A member run with no Factory parent never reaches the board check, the
 `#rmr-eng` relay or the cost comments, and Porter now refuses direct starts.
 
+Porter's priority list is the document `settings/porter-priority` on the
+Fridge store `public-api-migration`. RMR Lead's hourly `porter-fill` run
+starts the next listed capability whenever fewer than five are live. When
+Brendan reprioritizes, write his order there (`items`, `setBy`, `setAt`)
+instead of starting a run; use `relay.py start` only for a capability he
+wants started now, outside the list. When he takes a Porter capability local,
+move its `row:` claim to his own claimant. A released claim lets the Lead
+start Porter on it again.
+
 Every brief that starts work names its RMR Linear ticket, or the work's owner
 ("Owner: Brendan Dewberry") so Factory can create a ticket assigned to them.
 Factory starts no member without a ticket that has an assignee, and it DMs
