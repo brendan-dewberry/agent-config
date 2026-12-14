@@ -108,6 +108,20 @@ def enqueue(events):
 def stream(run_id, state):
     """Follow one owned run's event stream until it's no longer owned."""
     work = {"id": run_id}
+    while run_id not in state["works"]:
+        # A run the list hasn't seen is old: start at its current cursor, not its history.
+        try:
+            cursor = get(f"/v2/works/{run_id}/status").get("eventCursor") or 0
+            with lock:
+                state["works"].setdefault(run_id, {"cursor": cursor})
+        except urllib.error.HTTPError as error:
+            log(f"stream {run_id}: HTTP {error.code} reading status, stopping")
+            gone.add(run_id)
+            with lock:
+                streams.pop(run_id, None)
+            return
+        except API_ERRORS:
+            time.sleep(10)
     while True:
         routes = factory.load_routes()
         if run_id not in routes.get("runs", {}):
@@ -148,17 +162,15 @@ def stream(run_id, state):
         streams.pop(run_id, None)
 
 
-def sync_streams(state):
-    owned = set(factory.load_routes().get("runs", {}))
+def sync_streams(state, owned):
     if DRY_RUN:
-        return owned
+        return
     with lock:
         missing = owned - set(streams) - gone
         for run_id in missing:
             streams[run_id] = threading.Thread(target=stream, args=(run_id, state), daemon=True)
     for run_id in missing:
         streams[run_id].start()
-    return owned
 
 
 def get(path, tries=3):
@@ -321,9 +333,11 @@ def main():
             os.execv(sys.executable, [sys.executable, "-I", os.path.abspath(__file__)] + sys.argv[1:])
         if time.time() >= next_list:
             try:
-                owned = sync_streams(state)
+                # List first, so a new run starts its stream at cursor 0 and an old one at its baseline.
+                owned = set(factory.load_routes().get("runs", {}))
                 check_runs(state, 4 if cycle == 0 else 1, owned)
                 state["initialized"] = True
+                sync_streams(state, owned)
                 failing_since, alerted = None, False
                 cycle += 1
             except API_ERRORS as error:
