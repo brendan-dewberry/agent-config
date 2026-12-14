@@ -18,7 +18,8 @@ Present Accepted (problem, proposal, skill), Rejected (reason) and Backlog, and 
 
 Before approval, show the canonical path for each proposed edit. Resolve
 installed symlinks to their source. User-scoped skills managed by agent-config
-live in its `skills/` directory. Repo-scoped skills live in their project.
+live in its `skills/` directory, and its rulebook and playbooks live in
+`instructions/` and `playbooks/`. Repo-scoped skills live in their project.
 For a plugin-managed skill, propose an editable copy and leave the plugin
 cache intact. Apply only the approved local edits. Publishing is a separate
 request.

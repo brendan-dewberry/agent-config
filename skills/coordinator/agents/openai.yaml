@@ -1,0 +1,5 @@
+interface:
+  display_name: "Coordinator"
+  short_description: "Run a project through agents that report back"
+policy:
+  allow_implicit_invocation: true

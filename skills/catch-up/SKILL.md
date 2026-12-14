@@ -1,0 +1,44 @@
+---
+name: catch-up
+description: Catch Brendan up on what changed and every decision waiting on him, each decidable from the message alone. Use for "catch me up", status questions, and the reports of coordinators, long runs and Factory checks.
+---
+
+# Catch up
+
+Brendan remembers his last message and nothing after it. Tell him what changed
+since then and lay out every call waiting on him, so he can make each one from
+this message alone. Keep the turn read-only.
+
+## Gather
+
+- Collect your own work, delegates' handbacks and events since his last
+  message, then check the current state of each MR, pipeline, agent and run
+  yourself. A handback's summary is not evidence.
+- Before calling a Redo MR ready, green or waiting on him, read it in GitLab:
+  `glab api projects/86134161/merge_requests/<iid>` for its draft state, head
+  pipeline and `detailed_merge_status`, plus `/discussions` and `/approvals`.
+  Every unresolved thread blocks the merge, bot suggestions included.
+- A decision is a call only Brendan can make: a product choice, an approval,
+  an irreversible step, access you lack. Do work you can do yourself instead of
+  listing it. Carry forward decisions still open from before his last message,
+  and never invent one to fill the message.
+
+## Write
+
+1. Open with one sentence naming what waits on him, or saying nothing does. If
+   nothing changed and nothing waits, say so and stop.
+2. List the decisions, riskiest first, about 30 words each: the call, your pick
+   and why, what it changes for users or merchants, the evidence, and the risk,
+   even "Low risk: copy only." For a choice between options, give each option's
+   gain and cost in place of a risk line. When items share one call, such as a
+   set of MRs to merge, write the call and your pick once, then one line per
+   item.
+3. Then what happened, in under 100 words: one line per thing he asked for,
+   saying what came of it and whether it is done, running, failed or
+   unchecked. Put a screenshot or small diagram first when the change is
+   easier to see than to read.
+4. End with one line naming the work you will do next yourself.
+
+Name each MR, ticket and agent the way he knows it, and link MRs by their LGTM
+links. Leave out SHAs, paths, commands, run ids and test counts unless he needs
+one to act. A scheduled check with nothing new for him sends nothing.

@@ -10,9 +10,9 @@ usage() {
   cat <<'USAGE'
 Usage: ./install.sh [--dry-run] [--backup] [--target DIRECTORY]
 
-Create links for shared instructions, workflows, skills, and executable scripts.
+Create links for the rulebook, worker rules, playbooks and skills.
 If TARGET/Repo/redo is a checkout, also link and locally exclude its personal
-instructions and legacy workflow paths.
+instructions.
 Existing files cause installation to stop unless --backup is supplied.
 --dry-run prints the plan without changing files.
 --target installs into another home directory, useful for a preview or test.
@@ -49,11 +49,12 @@ add_link() {
 add_link "$repo_dir/instructions/AGENTS.md" .agents/AGENTS.md
 add_link "$repo_dir/instructions/AGENTS.md" .codex/AGENTS.md
 add_link "$repo_dir/instructions/AGENTS.md" .claude/CLAUDE.md
-add_link "$repo_dir/workflows/redo-development.md" .agents/workflows/redo-development.md
+add_link "$repo_dir/instructions/worker.md" .agents/worker.md
+add_link "$repo_dir/playbooks" .agents/playbooks
 
 redo_checkout="$target_dir/Repo/redo"
-redo_paths=(docs/agentic-development-workflow.local.md AGENTS.local.md)
-redo_sources=("$repo_dir/workflows/redo-development.md" "$repo_dir/instructions/redo.md")
+redo_paths=(AGENTS.local.md)
+redo_sources=("$repo_dir/instructions/redo.md")
 redo_exclude_paths=()
 redo_exclude_file=
 if [[ -e "$redo_checkout/.git" ]]; then
@@ -79,11 +80,6 @@ for skill_dir in "$repo_dir"/skills/*; do
   add_link "$skill_dir" ".agents/skills/$skill_name"
   add_link "$skill_dir" ".claude/skills/$skill_name"
   add_link "$skill_dir" ".cursor/skills/$skill_name"
-done
-
-for script_path in "$repo_dir"/scripts/*; do
-  [[ -f "$script_path" && -x "$script_path" ]] || continue
-  add_link "$script_path" ".local/bin/${script_path##*/}"
 done
 
 is_installed() {

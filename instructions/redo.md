@@ -1,93 +1,113 @@
-# Local Agent Guidance
+# Brendan's Redo rules
 
-## Development Workflow
+Route each task with the rulebook (`~/.agents/AGENTS.md`) and its playbooks in
+`~/.agents/playbooks/`. These rules apply in every Redo checkout.
 
-First select the task type and validation depth in
-[Brendan's personal workflow](/Users/brendan/.agents/workflows/redo-development.md).
-Investigations stay read-only. Data maintenance uses a short plan, dry run and
-focused checks without architecture approval or a full app stack by default.
-New product-development work, RMR public API v3 work included, goes to RMR
-Lead (the Redo agent `rmr-factory`) through the `rmr-factory` skill. An
-established local task, or product work Brendan explicitly keeps local, uses
-the active Redo checkout's `.agents/skills/rmr-engineer/SKILL.md`.
-Instructions/configuration and other explicitly selected or already established
-workflows retain their own paths.
+## Cloud execution
 
-All Bazel, builds, types, lint, generation, dependency installation and
-application tests run in Cloud, including quick checks and manage scripts.
-Choose Cloud checks with `Runtime: none`, or Cloud runtime proof using only the
-script, services or UI required by the acceptance checks. Use the repository's
-`cloud-buddy` skill as the local workflow's remote executor and reuse its VM.
-Preserve selected environments, stores and existing stacks. Local bounded,
-read-only Waypoint queries through `psql` with the Waypoint DSN from `conf.sh`
-(see the personal workflow's "Local Waypoint query" section) can supply
-required database evidence; PGMask access alone does not prove performance.
-Docs, skills and config that need only static checks can stay local.
+- All Bazel commands, builds, type checks, lint, generation, dependency
+  installation and application tests run in Cloud, quick checks and manage
+  scripts included. Use the repository's `cloud-buddy` skill as the local
+  executor and reuse its VM. Never fall back to local builds or `/validate`'s
+  local Bazel launcher. Docs, skills and config that need only static checks
+  stay local.
+- Local, bounded, read-only Waypoint queries through `psql` can supply
+  database evidence; the commands are in
+  `~/.agents/playbooks/references/validation-and-data.md`. PGMask access alone
+  does not prove production performance.
+- The implementation agent owns the code. Cloud Buddy returns evidence and
+  pushes only the small fixes its skill allows. Put the personal rules and the
+  validation choice in Cloud briefs, because ignored files do not travel with
+  Git. Push with Buddy's helper and its hook switches, never `--no-verify`.
+- If Cloud Buddy is needed and absent from the checkout, read the current skill
+  from a fetched `origin/main` with read-only Git. Keep the active checkout and
+  unrelated work as they are.
 
-Codex owns committed changes; validation helpers return evidence and patches.
-Include the applicable personal rules and validation choice in Cloud briefs
-because ignored instructions do not travel with Git. Use the Buddy push and
-shared Cursor-agent helpers under the personal shared-branch rules. Do not use
-`--no-verify` or fall back to local builds or `/validate`'s local Bazel launcher.
+## New worktrees and checkouts
 
-If Cloud Buddy is needed and absent, inspect the current skill from a fetched
-`origin/main` with read-only Git. Preserve the active checkout and unrelated
-work; do not switch branches or discard work to obtain the skill.
+Before creating a worktree or checkout, fetch `origin/main` and start from that
+fresh revision. Use a different base only when Brendan says so. If the fetch
+fails, report the blocker instead of continuing from stale refs. Preserve
+existing checkouts and uncommitted work.
 
-## New Worktrees and Checkouts
+## MR descriptions
 
-Before creating a new worktree or checkout, fetch `origin/main` and use that
-freshly fetched revision as the starting base so it includes the latest changes
-from `main`. Use a different base only when Brendan explicitly instructs it.
-If fetching fails, report the blocker before proceeding with stale refs.
-Preserve existing checkouts and uncommitted work.
+- Keep descriptions concise: one or two short paragraphs on the problem and
+  the resulting behavior, then a brief validation note. Aim for about 100 words
+  on a straightforward change, and add detail only for a meaningful risk or
+  tradeoff.
+- Leave out conversational history, file-by-file summaries, exhaustive test
+  lists and unchanged behavior. Include ticket links and material validation
+  limits.
+- Keep generated HTML walkthroughs, such as `output/<task>/walkthrough.html`,
+  as local review artifacts, out of commits and MR diffs.
 
-## PR and MR Descriptions
-
-- Keep descriptions concise: usually one or two short paragraphs explaining
-  the problem and resulting behavior, followed by a brief validation note.
-- Aim for roughly 100 words or fewer for straightforward changes. Add detail
-  only when reviewers need it to understand a meaningful risk or tradeoff.
-- Omit conversational history, file-by-file summaries, exhaustive test lists,
-  and explanations of unchanged behavior. Include relevant ticket links and
-  material validation limitations.
-- Keep generated HTML walkthroughs (such as
-  `output/<task>/walkthrough.html`) as local review artifacts. Never include
-  them in commits or GitLab MR diffs.
-
-## Public API First
+## Public API first
 
 - Expose new functionality through the public API (`redo/public/v3`) instead
-  of adding internal RPCs. Redo's own apps call the same public operations an
+  of new internal RPCs. Redo's own apps call the same public operations an
   outside caller would.
-- Add an internal RPC only when the public API cannot serve the need, and
-  state the reason in the plan and the MR.
+- Add an internal RPC only when the public API cannot serve the need, and give
+  the reason in the plan and the MR.
 - Before designing a public operation, read `redo/public/v3/AGENTS.md` and load
-  `.agents/skills/graphql-public-api/SKILL.md`. Design the data model first; the
-  operation follows from it.
+  `.agents/skills/graphql-public-api/SKILL.md`. Design the data model first;
+  the operation follows from it.
 
-## RPC Handlers
-
-- Put each RPC handler in its own kebab-case module named after the endpoint.
-  Register the lazy handler from that module directly. Keep a helper in a
-  feature-local module only when more than one endpoint needs it.
-
-## Function Names
-
-- Name functions with a clear, active verb phrase in camelCase. Keep names
-  concise, but descriptive enough to reveal intent without opening the body.
-- Name helper functions for the operation they perform, not for a particular
-  callsite or feature that happens to use them. For example, a helper that
-  builds a Cockroach `PgClient` for a session should be named for creating or
-  obtaining that connection, not for assignment capture.
-
-## RPC Operations
+## RPC operations
 
 - Prefer one RPC per independently invocable domain operation. Name it with an
-  action and resource, give it only the inputs that operation needs, and return
-  an operation-specific result. Use a command/discriminated union only when a
-  single atomic transaction must accept heterogeneous operations.
-- Design each RPC as a standalone tool: use canonical IDs, make the action
-  explicit, and return enough state or identifiers for a caller—human or
-  automated—to determine the next step without interpreting another endpoint's
-  command vocabulary.
+  action and a resource, give it only the inputs that operation needs, and
+  return an operation-specific result. Use a command or discriminated union
+  only when one atomic transaction must accept different kinds of operation.
+- Design each RPC as a standalone tool: canonical IDs, an explicit action, and
+  enough returned state or identifiers for any caller, person or program, to
+  choose the next step without learning another endpoint's command vocabulary.
+
+## RPC files
+
+- Put each RPC handler in its own kebab-case server handler file named for its
+  endpoint, and register the lazy handler from that file directly. Never group
+  several handlers in a domain-themed module.
+- Keep each RPC schema definition in its own schema file too.
+- Shared helpers belong in a separate service or utility module the handlers
+  reuse. Keep a helper in a feature-local module only when more than one
+  endpoint needs it.
+
+## Functions
+
+- Name functions with a clear, active verb phrase in camelCase, descriptive
+  enough to show intent without opening the body. Name a helper for the
+  operation it performs, not for the caller or feature that uses it: a helper
+  that builds a Cockroach `PgClient` for a session is named for obtaining that
+  connection, not for assignment capture.
+- Keep each function to one responsibility. A workflow function reads as a
+  short sequence of named domain steps.
+- Extract cohesive decisions or operations into helpers named for their
+  purpose. Avoid both long mixed-responsibility functions and tiny pass-through
+  wrappers.
+- Keep boundaries such as transactions visible: keep related reads and writes
+  explicit, and pass the transaction into the helpers that take part in it.
+- Return early for terminal cases, and group related inputs in a named object
+  when a helper needs several values.
+
+## Repository modules
+
+- Keep database writes in repository modules dedicated to the table they own.
+  Reuse an existing repository before adding one. Keep business rules and
+  multi-table workflow coordination in services, passing the same transaction
+  into each participating repository method.
+- Give repository methods concise action names and let the module name the
+  entity: `createSession`, `getSession` and `updateReceivingSource`, not
+  `createItemProcessingSession`.
+- Import repositories directly as module namespaces with descriptive
+  PascalCase names:
+
+  ```ts
+  import * as ItemProcessingRepo from "./item-processing-repo";
+
+  await ItemProcessingRepo.createSession(input, txn);
+  ```
+
+- Export individual functions from repository modules. Call them as static
+  members (`ItemProcessingRepo.createSession`) instead of indexing, spreading or
+  passing the whole namespace, so bundlers can tell which exports are used.

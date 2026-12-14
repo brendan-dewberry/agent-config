@@ -1,69 +1,51 @@
 # Agent configuration
 
-Brendan's shared agent instructions, skills, and personal scripts. Edit the
-files in this repository and use Git to track changes over time.
+How Brendan's agents work, for Claude Code, Codex and Cursor, on his Mac and
+on the Coder workspace `dew-team`. Every agent answers four questions in
+order, and this repository follows the same order.
 
-## Contents
+| Question | Answered by |
+| --- | --- |
+| What is the bar? | `instructions/AGENTS.md`, the rulebook, loaded in every chat |
+| What kind of task is this? | `playbooks/`, one file per kind of task, read when the rulebook routes there |
+| Who does it? | The `coordinator` skill for projects, and `instructions/worker.md` for every agent an agent starts |
+| How does Brendan hear back? | The `catch-up` skill |
 
-- `instructions/AGENTS.md`: shared personal instructions, initially copied from
-  the existing Codex configuration.
-- `instructions/redo.md`: personal Redo instructions installed as
-  `AGENTS.local.md` in the local Redo checkout.
-- `workflows/redo-development.md`: canonical personal Redo development workflow.
-- `skills/`: reusable skills. Each imported skill includes its source and
-  license so upstream updates can be reviewed deliberately.
-- `scripts/`: personal command-line tools. Executable files are installed into
-  `$HOME/.local/bin`.
-- `tools/`: programs other apps run by path, not installed on `PATH`.
-  `tools/redo-agents-acp/` connects T3 Code threads to Redo Agents Works.
-- `config/`: selected agent settings and setup notes.
-- `install.sh`: creates links from agent configuration locations to this repo.
+## Layout
 
-## Installed skills
-
-| Skill | Purpose | Dependencies |
+| Path | Holds | Installed at |
 | --- | --- | --- |
-| `unslop` | Remove AI writing patterns from prose | None |
-| `reflect` | Turn lessons from a conversation into proposed skill edits | `writing-for-agents` |
-| `writing-for-agents` | Write and edit skills, `AGENTS.md`, `CLAUDE.md` and other documents agents read | None |
-| `grill-me` | Interview you to sharpen a plan or design | `grilling` |
-| `grill-with-docs` | Interview you while capturing glossary terms and architectural decisions | `grilling`, `domain-modeling` |
-| `grilling` | Shared interview procedure | None |
-| `domain-modeling` | Clarify domain terminology and document decisions | Bundled glossary and ADR formats |
-| `redo-agents-api` | Inspect and manage Redo Agents through its authenticated HTTP API | Local Redo Agents API key |
-| `launchdarkly` | Read, evaluate and update Redo flags through the LaunchDarkly REST API | AWS CLI production profile or exported LaunchDarkly access token |
-| `datadog-monitors` | Create and change Datadog monitors using Redo's repository infrastructure | Redo checkout and Datadog read access |
-| `orchestrator` | Coordinate shared planning, delegated work, integration and completion | Host agent tools; chat tools when separate chats are requested |
-| `rmr-factory` | Run RMR Factory from T3: message Factory runs through `relay.py`, route their updates to the thread that owns them, catch-ups and standing approvals | Local Redo Agents API key; state in `~/Documents/rmr-factory`; the "RMR Factory check" T3 scheduled task |
-| `weekly-report` | Draft the Friday RMR weekly update from the metrics board, Slack and Factory data | Redo unified MCP (Slack, Fridge) |
+| `instructions/AGENTS.md` | The rulebook: the bar, autonomy, routing, delegation, reporting | `~/.agents/AGENTS.md`, `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md` |
+| `instructions/worker.md` | Rules for agents started by other agents | `~/.agents/worker.md` |
+| `instructions/redo.md` | Redo-only rules: Cloud execution, MRs, code structure | `~/Repo/redo/AGENTS.local.md`, when that checkout exists |
+| `playbooks/` | Investigation, data maintenance, product development, instructions and configuration, plus their references | `~/.agents/playbooks` |
+| `skills/<name>/` | One folder per skill | `~/.agents/skills`, `~/.claude/skills`, `~/.cursor/skills` |
+| `tools/` | Programs other apps run by path. `redo-agents-acp` shows Redo Agents Works as T3 threads. | Not installed |
+| `config/` | Settings to paste by hand, such as the Cursor user rule | Not installed |
 
-Use `Use an orchestrator for this task`, `Act as the orchestrator for these
-chats`, or `$orchestrator` to select the orchestration workflow. The orchestrator
-owns the combined plan and collects results; delegates plan and execute their
-assigned areas. Native subagents are the default for bounded work. Separate
-chats are used for independent workstream ownership when requested. Conceptual
-questions about orchestration do not activate the workflow.
+## Skills
 
-New Redo product-development chats use Redo's repository-managed RMR Engineer
-skill at `.agents/skills/rmr-engineer/SKILL.md`. Investigations, data
-maintenance, manage scripts and instructions/configuration keep their own
-paths. Explicitly selected workflows and established tasks retain their workflow.
+| Skill | Use | Needs |
+| --- | --- | --- |
+| `coordinator` | Run a project through agents that report back | `rmr-factory` for RMR work |
+| `figure-it-out` | Drive long or unattended work to a checkable finish line | None |
+| `catch-up` | Report what changed and what waits on Brendan | GitLab CLI for MR checks |
+| `rmr-factory` | Message RMR Lead's runs through `relay.py` and route their events | Redo Agents API key, state in `~/Documents/rmr-factory`, the "RMR Factory check" T3 task |
+| `weekly-report` | Draft the Friday RMR update | Redo unified MCP |
+| `grilling` | Interview Brendan to settle a plan, a round of questions at a time | `domain-modeling` when notes are wanted |
+| `domain-modeling` | Sharpen domain terms and record decisions in local notes | None |
+| `reflect` | Turn a session's lessons into proposed skill and playbook edits | `writing-for-agents` |
+| `unslop` | Cut AI patterns from prose | None |
+| `writing-for-agents` | Write skills, instructions and playbooks | None |
+| `redo-agents-api` | Inspect and manage Redo Agents over its HTTP API | Redo Agents API key |
+| `launchdarkly` | Read and change Redo flags | AWS production profile or a LaunchDarkly token |
+| `datadog-monitors` | Change Datadog monitors through Redo's Terraform | Redo checkout |
 
-Use `$grill-me` or `$grill-with-docs` in Codex. In Claude Code and Cursor,
-select the matching skill from the slash-command menu. Both entry points are
-explicitly invoked; their dependencies retain the upstream activation settings.
-`grill-with-docs` stores personal glossaries and architectural decision records
-under `<repo-root>/.agent-notes/domain-modeling/`. Before writing, it adds
-`/.agent-notes/` to the repository's local `.git/info/exclude` and verifies the
-output paths are ignored. These notes stay out of project commits and merge
-requests. Existing tracked team documentation remains reference material.
-
-The skills are editable copies, linked from this repository. They do not update
-themselves from upstream. Each `SOURCE.md` records the imported revision.
+Imported skills keep a `SOURCE.md` with the upstream revision and their local
+changes, plus the upstream `LICENSE`. They never update themselves; review
+upstream changes before importing them.
 
 ## Install
-
-Clone this private repository using your authenticated GitHub account:
 
 ```bash
 gh repo clone brendan-dewberry/agent-config "$HOME/Repo/agent-config"
@@ -72,78 +54,20 @@ cd "$HOME/Repo/agent-config"
 ./install.sh
 ```
 
-If files already occupy an installation path, the installer stops before
-changing any files. To back them up and replace them with links:
+The installer stops before changing anything if a file already occupies an
+installation path. `--backup` moves such files to
+`~/.local/state/agent-config/backups/<timestamp>/` and links in their place.
+Links that already point here stay as they are. In a Redo checkout, the
+installer also adds `AGENTS.local.md` to the checkout's `.git/info/exclude`
+and refuses to replace a tracked file. For Cursor's instructions, follow
+`config/README.md`.
 
-```bash
-./install.sh --dry-run --backup
-./install.sh --backup
-```
+## Change something
 
-Backups are stored under `$HOME/.local/state/agent-config/backups/`, preserving
-the original relative paths. The installer prints the backup directory.
-Existing unrelated skills stay in their own directories.
+Edit the files here; the links pick up edits at once, and a new chat loads
+them. Run `./install.sh` after adding a skill. Commit and push to `main`, then
+pull and rerun the installer on other machines. The installer never removes a
+link, so delete the old links by hand when a skill is removed or renamed.
 
-## Installed paths
-
-| Path | Repository source |
-| --- | --- |
-| `$HOME/.agents/AGENTS.md` | `instructions/AGENTS.md` |
-| `$HOME/.codex/AGENTS.md` | `instructions/AGENTS.md` |
-| `$HOME/.claude/CLAUDE.md` | `instructions/AGENTS.md` |
-| `$HOME/.agents/workflows/redo-development.md` | `workflows/redo-development.md` |
-| `$HOME/Repo/redo/AGENTS.local.md` | `instructions/redo.md`, when Redo is present |
-| `$HOME/Repo/redo/docs/agentic-development-workflow.local.md` | `workflows/redo-development.md`, when Redo is present |
-| `$HOME/.agents/skills/<name>` | `skills/<name>/` |
-| `$HOME/.claude/skills/<name>` | `skills/<name>/` |
-| `$HOME/.cursor/skills/<name>` | `skills/<name>/` |
-| `$HOME/.local/bin/<name>` | Executable files in `scripts/` |
-
-Codex discovers skills through `.agents/skills`. Claude and Cursor get their
-own skill links. For Cursor instructions, follow `config/README.md`.
-Start a new chat after changing instructions so the agent loads the new content.
-
-If `$HOME/Repo/redo` is a checkout, the installer links `AGENTS.local.md` to
-`instructions/redo.md` and `docs/agentic-development-workflow.local.md` to the
-canonical workflow. It ensures both paths are locally ignored, refuses to
-replace tracked files, and preserves existing local files when `--backup` is
-supplied. Edit the linked sources here to keep the local Redo instructions
-and this repository in sync. If Redo is absent, the installer skips these
-checkout-specific links.
-
-Edit `workflows/redo-development.md` here to maintain the workflow. Its
-repository-relative paths refer to the active Redo checkout, so it continues
-using that checkout's managed skills. Include the applicable workflow in cloud
-handoff briefs because Redo's Git history does not carry it.
-
-The workflow selects a task type before applying development stages.
-Investigations stay read-only. Data cleanup, backfills and manage scripts use
-a short plan, local editing, a dry run and focused validation. All Bazel,
-builds, types, lint, generation and application tests run in Cloud. Choose
-Cloud checks without a full app stack or Cloud runtime proof using the script,
-services or UI required by the change. Local read-only Waypoint queries can
-provide required database evidence through an existing approved client.
-Production data writes require authorization for the specific repair.
-
-For example, "Use data maintenance to backfill this existing field" selects
-local script editing and focused Cloud checks. An investigation selects the
-read-only path automatically; it does not need a separate workflow invocation.
-
-## Make changes
-
-Edit the original files in this repository. Existing links expose the edits
-immediately; run `./install.sh` again after adding a skill or executable script.
-Running the installer again leaves links that already point here in place.
-
-Review and commit changes, then push them to GitHub. On another machine, pull
-the repository and rerun the installer. This is an explicit Git workflow.
-
-The initial instructions preserve the existing Redo preferences and absolute
-paths. Review those paths if using a different home directory or checkout.
-Personal configuration can be adapted here without adding files to Redo.
-
-## Restore an existing file
-
-Remove the installed link at the specific path you want to restore, then move
-that path's original file from the printed backup directory back into place.
-Keep the repository at its current location while its links are installed.
+To restore a backed-up file, remove the link at that path and move the
+original back from the backup folder the installer printed.

@@ -90,16 +90,9 @@ instructions. For each event:
 Send Porter's answers and any direction for it to its Factory run, not to
 Porter's own run: Porter takes direction only from RMR Lead.
 
-Before telling Brendan an MR is ready, green or waiting on his look, read it
-in GitLab yourself: `glab api projects/86134161/merge_requests/<iid>` for its
-draft state, head pipeline and `detailed_merge_status`, plus `/discussions`
-and `/approvals`. A handback's summary is not evidence. Every unresolved thread
-blocks the merge, bot suggestions included, so send open bot threads back to
+Write each catch-up with the `catch-up` skill, which also says how to check
+an MR in GitLab before calling it ready. Send an MR's open bot threads back to
 the member through relay.py instead of reporting the MR as ready.
-
-A catch-up lists only what is waiting on Brendan, and each item is decidable
-from the message alone: the question, the options and a recommendation. Don't
-send running status.
 
 ## Approvals and merging
 

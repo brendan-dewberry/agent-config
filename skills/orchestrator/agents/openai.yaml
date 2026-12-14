@@ -1,5 +1,0 @@
-interface:
-  display_name: "Orchestrator"
-  short_description: "Coordinate planning, delegates and completion"
-policy:
-  allow_implicit_invocation: true

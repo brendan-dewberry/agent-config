@@ -28,10 +28,10 @@ remaining owners. Read full chat content only when needed to inspect a result
 or resolve uncertainty. Keep approval requests with the user.
 
 Treat completion watching as active work in the current turn unless the host
-provides and confirms a separate continuation mechanism. Do not use recurring
-automation to follow a single task to completion. Do not ask another chat to
-message back as a substitute for result collection when its tools require
-separate human authorization to send that message.
+provides and confirms a separate continuation mechanism, such as the
+coordinator's scheduled wake. Collect results with the host's own tools; a
+request that another chat message back is no substitute when its tools need
+separate human authorization to send.
 
 ## Claude Code
 
@@ -51,7 +51,15 @@ Agent teams may help when peers need a shared task list and direct discussion.
 Do not enable them solely because there are several tasks. Check the installed
 version's resume and completion behavior, and reconcile actual evidence when
 task status lags. A framework's plan-approval transition does not establish
-that the orchestrator reviewed the plan or that the user approved new scope.
+that the coordinator reviewed the plan or that the user approved new scope.
+
+## T3 Code
+
+Follow the host's own orchestration notes for `delegate_task`, thread tools
+and scheduled tasks. The `redo-agents` T3 instance shows Redo Agents Works as
+threads, so Brendan can open a member's Work from T3 and steer it. Messages to
+an RMR Factory run still go through `relay.py`, so the run's updates return to
+the thread that owns it.
 
 ## Official references
 
