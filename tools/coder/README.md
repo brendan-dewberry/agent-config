@@ -45,4 +45,9 @@ its heartbeat, log and testing.
    `~/.config/redo-agents/api-key` with mode `600`, without printing it.
 5. Sign T3 in as brendan@redo.com with `t3 connect link --headless`, then
    `t3 project add ~/project --title redo` and `t3 environment name dew-team`.
-6. Run `bash ~/startup.sh`.
+6. Sign glab in to gitlab.com with a classic token that has the `api` scope.
+   The workspace has no GitLab SSH key, and the template's `coder` credential
+   helper refuses, so route git through glab:
+   `git config --global --replace-all credential.https://gitlab.com.helper '!glab auth git-credential'`
+   and `git config --global url.https://gitlab.com/.insteadOf git@gitlab.com:`.
+7. Run `bash ~/startup.sh`.
