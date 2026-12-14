@@ -211,6 +211,12 @@ def list_runs(pages):
 def check_runs(state, pages, owned):
     """Read the runs that changed since the last check."""
     found = []
+    # Event cursors are one sequence across all Works. A run the list shows for the first time is
+    # either new or an old run that changed since the last check, so its new events are above the
+    # highest cursor known when the last check began.
+    with lock:
+        known_max = max((w.get("cursor") or 0 for w in state["works"].values()), default=0)
+        floor = state.get("floor") or known_max
     for work in list_runs(pages):
         run_id = work["id"]
         with lock:
@@ -220,6 +226,8 @@ def check_runs(state, pages, owned):
         if new and not state["initialized"]:
             # A first start with no saved cursors treats existing runs as history.
             known["cursor"] = get(f"/v2/works/{run_id}/status").get("eventCursor") or 0
+        elif new:
+            known["cursor"] = floor
         if state["initialized"] and work.get("activity") in ATTENTION_ACTIVITY \
                 and work.get("activity") != known.get("activity"):
             status = get(f"/v2/works/{run_id}/status")
@@ -235,6 +243,7 @@ def check_runs(state, pages, owned):
             known["cursor"] = cursor
             known["updatedAt"] = work.get("updatedAt")
     enqueue(found)
+    state["floor"] = max(floor, known_max)
 
 
 def thread_state(thread_id):
