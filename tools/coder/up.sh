@@ -1,30 +1,8 @@
 #!/bin/sh
-# Run after the workspace starts: brings back the Redo Agents tailnet
-# forwarder, the T3 server and the agent-config sync, none of which survive a
-# workspace stop. Safe to rerun.
+# Brings back the T3 server, the agent-config sync and the Redo Agents tailnet
+# forwarder, none of which survive a workspace stop. Linked as ~/startup.sh,
+# which the Coder template runs on every start. Safe to rerun.
 export PATH="$HOME/.local/bin:$PATH"
-
-# Userspace Tailscale has no tailnet routes, so /etc/hosts sends
-# agents.redo.builders to 127.0.0.1:443, where socat hands each connection
-# to `tailscale nc`. tailscale nc gets the tailnet address, not the name,
-# or it would resolve the name through /etc/hosts back to this forwarder.
-addr=$(sudo tailscale dns query agents.redo.builders AAAA 2> /dev/null |
-  awk '/TypeAAAA/ { print $NF; exit }')
-if [ -z "$addr" ]; then
-  echo "Could not resolve agents.redo.builders on the tailnet (is Tailscale up?)"
-  exit 1
-fi
-grep -q " agents.redo.builders$" /etc/hosts ||
-  echo "127.0.0.1 agents.redo.builders" | sudo tee -a /etc/hosts > /dev/null
-
-# socat splits EXEC arguments on colons, so the IPv6 address goes in a wrapper.
-mkdir -p "$HOME/bin"
-printf '#!/bin/sh\nexec tailscale nc %s 443\n' "$addr" > "$HOME/bin/agents-nc"
-chmod +x "$HOME/bin/agents-nc"
-old=$(sudo ss -ltnpH "sport = :443" | sed -n 's/.*pid=\([0-9]*\).*/\1/p' | head -1)
-[ -n "$old" ] && sudo kill "$old"
-sudo setsid nohup socat TCP-LISTEN:443,bind=127.0.0.1,fork,reuseaddr \
-  EXEC:"$HOME/bin/agents-nc" > /tmp/agents-forward.log 2>&1 < /dev/null &
 
 if ! pgrep -f "t3 serve" > /dev/null; then
   cd "$HOME/project" &&
@@ -49,6 +27,35 @@ if ! pgrep -f "agent-config [s]ync loop" > /dev/null; then
       sleep 600
     done' >> "$HOME/agent-config-sync.log" 2>&1 < /dev/null &
 fi
+
+# Userspace Tailscale has no tailnet routes, so /etc/hosts sends
+# agents.redo.builders to 127.0.0.1:443, where socat hands each connection
+# to `tailscale nc`. tailscale nc gets the tailnet address, not the name,
+# or it would resolve the name through /etc/hosts back to this forwarder.
+# At boot Tailscale starts alongside this script, so wait up to two minutes.
+tries=0
+while :; do
+  addr=$(sudo tailscale dns query agents.redo.builders AAAA 2> /dev/null |
+    awk '/TypeAAAA/ { print $NF; exit }')
+  [ -n "$addr" ] && break
+  tries=$((tries + 1))
+  if [ "$tries" -ge 24 ]; then
+    echo "Could not resolve agents.redo.builders on the tailnet (is Tailscale up?)"
+    exit 1
+  fi
+  sleep 5
+done
+grep -q " agents.redo.builders$" /etc/hosts ||
+  echo "127.0.0.1 agents.redo.builders" | sudo tee -a /etc/hosts > /dev/null
+
+# socat splits EXEC arguments on colons, so the IPv6 address goes in a wrapper.
+mkdir -p "$HOME/bin"
+printf '#!/bin/sh\nexec tailscale nc %s 443\n' "$addr" > "$HOME/bin/agents-nc"
+chmod +x "$HOME/bin/agents-nc"
+old=$(sudo ss -ltnpH "sport = :443" | sed -n 's/.*pid=\([0-9]*\).*/\1/p' | head -1)
+[ -n "$old" ] && sudo kill "$old"
+sudo setsid nohup socat TCP-LISTEN:443,bind=127.0.0.1,fork,reuseaddr \
+  EXEC:"$HOME/bin/agents-nc" > /tmp/agents-forward.log 2>&1 < /dev/null &
 
 sleep 3
 t3 connect status 2>&1 | grep -E "reach|Tunnel" || echo "T3 Connect not ready yet; rerun: t3 connect status"

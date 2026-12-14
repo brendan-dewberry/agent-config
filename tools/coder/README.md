@@ -1,15 +1,16 @@
 # Coder workspace
 
-`up.sh` brings the Coder workspace `dew-team` back after it starts: the Redo
-Agents tailnet forwarder, the T3 server and the agent-config sync. Run it from
-the Mac:
+`up.sh` brings the Coder workspace `dew-team` back after it starts: the T3
+server, the agent-config sync and the Redo Agents tailnet forwarder.
+
+The `dev-workspace-monorepo` template runs `~/startup.sh` in the background on
+every start and writes its output to `~/startup.log`. On `dew-team`,
+`~/startup.sh` links to this script, so it runs at boot and a pushed change
+applies at the next start. To rerun it by hand from the Mac:
 
 ```sh
-ssh coder.dew-team '~/bin/coordinator-up.sh'
+ssh coder.dew-team 'bash ~/startup.sh'
 ```
-
-`~/bin/coordinator-up.sh` on the workspace links to this script, so a pushed
-change to it applies at the next run.
 
 ## agent-config sync
 
@@ -33,7 +34,8 @@ skill the next time it reads that file.
 3. Run `~/Repo/agent-config/install.sh`.
 4. Copy the Redo Agents API key from the Mac to
    `~/.config/redo-agents/api-key` with mode `600`, without printing it.
-5. Link this script: `ln -s ~/Repo/agent-config/tools/coder/up.sh ~/bin/coordinator-up.sh`.
+5. Link this script as the startup hook:
+   `ln -s ~/Repo/agent-config/tools/coder/up.sh ~/startup.sh`.
 6. Sign T3 in as brendan@redo.com with `t3 connect link --headless`, then
    `t3 project add ~/project --title redo` and `t3 environment name dew-team`.
-7. Run `~/bin/coordinator-up.sh`.
+7. Run `bash ~/startup.sh`.
