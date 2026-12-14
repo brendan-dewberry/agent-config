@@ -57,7 +57,11 @@ old=$(sudo ss -ltnpH "sport = :443" | sed -n 's/.*pid=\([0-9]*\).*/\1/p' | head 
 sudo setsid nohup socat TCP-LISTEN:443,bind=127.0.0.1,fork,reuseaddr \
   EXEC:"$HOME/bin/agents-nc" > /tmp/agents-forward.log 2>&1 < /dev/null &
 
-sleep 3
+tries=0
+until t3 connect status 2>&1 | grep -q "can reach this machine" || [ "$tries" -ge 10 ]; do
+  tries=$((tries + 1))
+  sleep 3
+done
 t3 connect status 2>&1 | grep -E "reach|Tunnel" || echo "T3 Connect not ready yet; rerun: t3 connect status"
 code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 https://agents.redo.builders/v2/me)
 echo "agents.redo.builders: HTTP $code (401 without a key means reachable)"
