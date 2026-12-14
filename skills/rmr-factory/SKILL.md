@@ -25,9 +25,11 @@ from T3:
 
 All of this lives on `dew-team`, so message Factory from a `dew-team` thread.
 State is in `~/Documents/rmr-factory` there: `routes.json` says which thread
-owns which run, `watch-state.json` holds the bridge's cursors, and
-`task-record.md` holds the decisions, runs and history. Read the task record
-before acting on an event.
+owns which run, `watch-state.json` holds the bridge's cursors,
+`decisions.md` holds Brendan's standing decisions, and `task-record.md` holds
+the runs and their history. Read both before acting on an event, and add a
+dated line to `decisions.md` when Brendan decides something that outlasts one
+run.
 
 ## Message Factory only through relay.py
 

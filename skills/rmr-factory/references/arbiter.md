@@ -11,7 +11,7 @@ Every event and every stall is yours to clear first. Before an item reaches
 the list, try:
 
 - Answer a question from the Lead or a member out of the ticket, the task
-  record, Brendan's recorded decisions and the code, and relay the answer.
+  record, `decisions.md` and the code, and relay the answer.
 - Get CI moving: have the member retry a flaky job or start a fresh pipeline
   when one expired.
 - Trigger Bugbot on a pushed head from Brendan's glab account, then check it
