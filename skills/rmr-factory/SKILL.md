@@ -12,6 +12,8 @@ from T3:
 
 - **The arbiter thread**, "RMR Factory Orchestrator", is the `default` in
   `routes.json` and owns every Factory run that no other thread has claimed.
+  Its job is to keep the Factory producing: as the arbiter, also follow
+  [references/arbiter.md](references/arbiter.md).
 - **Forks and coordinators.** Brendan forks a chat when a topic needs
   back-and-forth, and a coordinator thread runs a project. Each owns the runs
   it messages.
