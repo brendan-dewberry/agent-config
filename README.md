@@ -20,7 +20,7 @@ order, and this repository follows the same order.
 | `instructions/redo.md` | Redo-only rules: Cloud execution, MRs, code structure | `~/Repo/redo/AGENTS.local.md`, when that checkout exists |
 | `playbooks/` | Investigation, data maintenance, product development, instructions and configuration, plus their references | `~/.agents/playbooks` |
 | `skills/<name>/` | One folder per skill | `~/.agents/skills`, `~/.claude/skills`, `~/.cursor/skills` |
-| `tools/` | Programs other apps run by path. `redo-agents-acp` shows Redo Agents Works as T3 threads. | Not installed |
+| `tools/` | Programs other apps run by path. `redo-agents-acp` shows Redo Agents Works as T3 threads. `coder/up.sh` restarts `dew-team`'s services and pulls this repository there every 10 minutes. | Not installed |
 | `config/` | Settings to paste by hand, such as the Cursor user rule | Not installed |
 
 ## Skills

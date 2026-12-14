@@ -1,0 +1,57 @@
+#!/bin/sh
+# Run after the workspace starts: brings back the Redo Agents tailnet
+# forwarder, the T3 server and the agent-config sync, none of which survive a
+# workspace stop. Safe to rerun.
+export PATH="$HOME/.local/bin:$PATH"
+
+# Userspace Tailscale has no tailnet routes, so /etc/hosts sends
+# agents.redo.builders to 127.0.0.1:443, where socat hands each connection
+# to `tailscale nc`. tailscale nc gets the tailnet address, not the name,
+# or it would resolve the name through /etc/hosts back to this forwarder.
+addr=$(sudo tailscale dns query agents.redo.builders AAAA 2> /dev/null |
+  awk '/TypeAAAA/ { print $NF; exit }')
+if [ -z "$addr" ]; then
+  echo "Could not resolve agents.redo.builders on the tailnet (is Tailscale up?)"
+  exit 1
+fi
+grep -q " agents.redo.builders$" /etc/hosts ||
+  echo "127.0.0.1 agents.redo.builders" | sudo tee -a /etc/hosts > /dev/null
+
+# socat splits EXEC arguments on colons, so the IPv6 address goes in a wrapper.
+mkdir -p "$HOME/bin"
+printf '#!/bin/sh\nexec tailscale nc %s 443\n' "$addr" > "$HOME/bin/agents-nc"
+chmod +x "$HOME/bin/agents-nc"
+old=$(sudo ss -ltnpH "sport = :443" | sed -n 's/.*pid=\([0-9]*\).*/\1/p' | head -1)
+[ -n "$old" ] && sudo kill "$old"
+sudo setsid nohup socat TCP-LISTEN:443,bind=127.0.0.1,fork,reuseaddr \
+  EXEC:"$HOME/bin/agents-nc" > /tmp/agents-forward.log 2>&1 < /dev/null &
+
+if ! pgrep -f "t3 serve" > /dev/null; then
+  cd "$HOME/project" &&
+    setsid nohup t3 serve "$HOME/project" > "$HOME/t3-serve.log" 2>&1 < /dev/null &
+fi
+
+# Pull agent-config every 10 minutes and relink, so a pushed rule, playbook or
+# skill reaches this workspace. The loop runs from this string, not a file, so
+# a pull that changes this script cannot change the running loop. The leading
+# no-op names the process for pgrep.
+if ! pgrep -f "agent-config [s]ync loop" > /dev/null; then
+  setsid nohup sh -c ': agent-config sync loop
+    repo="$HOME/Repo/agent-config"
+    state="$HOME/.local/state/agent-config-sync"
+    mkdir -p "$(dirname "$state")"
+    while :; do
+      if out=$(git -C "$repo" pull --ff-only -q 2>&1 && "$repo/install.sh" 2>&1); then
+        echo "synced $(date -u +%FT%TZ) $(git -C "$repo" rev-parse --short HEAD)" > "$state"
+      else
+        printf "%s sync failed\n%s\n" "$(date -u +%FT%TZ)" "$out"
+      fi
+      sleep 600
+    done' >> "$HOME/agent-config-sync.log" 2>&1 < /dev/null &
+fi
+
+sleep 3
+t3 connect status 2>&1 | grep -E "reach|Tunnel" || echo "T3 Connect not ready yet; rerun: t3 connect status"
+code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 https://agents.redo.builders/v2/me)
+echo "agents.redo.builders: HTTP $code (401 without a key means reachable)"
+cat "$HOME/.local/state/agent-config-sync" 2> /dev/null || echo "agent-config: first sync still running"

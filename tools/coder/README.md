@@ -1,0 +1,39 @@
+# Coder workspace
+
+`up.sh` brings the Coder workspace `dew-team` back after it starts: the Redo
+Agents tailnet forwarder, the T3 server and the agent-config sync. Run it from
+the Mac:
+
+```sh
+ssh coder.dew-team '~/bin/coordinator-up.sh'
+```
+
+`~/bin/coordinator-up.sh` on the workspace links to this script, so a pushed
+change to it applies at the next run.
+
+## agent-config sync
+
+Every 10 minutes the workspace pulls this repository, fast-forward only, and
+reruns `install.sh`. A pushed change reaches `dew-team` within 10 minutes. A
+new chat loads the new rulebook, and a running chat gets a changed playbook or
+skill the next time it reads that file.
+
+- The last successful sync, with its time and commit, is in
+  `~/.local/state/agent-config-sync`. Failures are appended to
+  `~/agent-config-sync.log`.
+- Edit and push from the Mac. The workspace pulls over HTTPS without
+  credentials, which works only while the repository is public; a private
+  repository needs a read-only deploy key on the workspace.
+
+## Set up a new workspace
+
+1. Clone this repository to `~/Repo/agent-config`.
+2. Link the Redo checkout where `install.sh` looks for it:
+   `ln -s ~/project ~/Repo/redo`.
+3. Run `~/Repo/agent-config/install.sh`.
+4. Copy the Redo Agents API key from the Mac to
+   `~/.config/redo-agents/api-key` with mode `600`, without printing it.
+5. Link this script: `ln -s ~/Repo/agent-config/tools/coder/up.sh ~/bin/coordinator-up.sh`.
+6. Sign T3 in as brendan@redo.com with `t3 connect link --headless`, then
+   `t3 project add ~/project --title redo` and `t3 environment name dew-team`.
+7. Run `~/bin/coordinator-up.sh`.
