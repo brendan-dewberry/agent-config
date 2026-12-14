@@ -31,7 +31,7 @@ order, and this repository follows the same order.
 | `coordinator` | Run a project through agents that report back | `rmr-factory` for RMR work |
 | `figure-it-out` | Drive long or unattended work to a checkable finish line | None |
 | `catch-up` | Report what changed and what waits on Brendan | GitLab CLI for MR checks |
-| `rmr-factory` | Message RMR Lead's runs through `relay.py` and route their events | Redo Agents API key, state in `~/Documents/rmr-factory`, the "RMR Factory check" T3 task |
+| `rmr-factory` | Message RMR Lead's runs through `relay.py` and route their events | Redo Agents API key, state in `~/Documents/rmr-factory` on `dew-team`, the bridge `~/startup.sh` starts there |
 | `weekly-report` | Draft the Friday RMR update | Redo unified MCP |
 | `grilling` | Interview Brendan to settle a plan, a round of questions at a time | `domain-modeling` when notes are wanted |
 | `domain-modeling` | Sharpen domain terms and record decisions in local notes | None |

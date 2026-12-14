@@ -11,7 +11,7 @@
 and once the API accepts it makes THREAD_ID the owner of that Factory run.
 `start` begins a new Factory run with the given brief and claims it. `claim`
 and `release` change ownership without sending anything; a released run goes
-back to the default thread. watch.py reads the same routes file to send each
+back to the default thread. bridge.py reads the same routes file to send each
 event to its owner. KEY is the Idempotency-Key: reuse it only to retry the
 same request.
 """
@@ -55,6 +55,7 @@ def claim(run_id, thread_id, label):
 
 
 def send(args):
+    factory.load_routes()  # stop before sending when this machine has no routes
     run = factory_run_for(args.work_id)
     plan = {"workId": args.work_id, "factoryRun": run["id"], "factoryRunTitle": run.get("title"), "owner": args.thread}
     if args.dry_run:
@@ -67,6 +68,7 @@ def send(args):
 
 
 def start(args):
+    factory.load_routes()
     body = {"agentSlug": "rmr-factory", "title": args.title, "workspace": {"kind": "none"}, "content": message_text(args)}
     if args.dry_run:
         print(json.dumps({"dryRun": True, "title": args.title, "owner": args.thread, "brief": body["content"][:300]}))

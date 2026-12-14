@@ -9,6 +9,7 @@ State lives outside this repository, in RMR_FACTORY_STATE_DIR or
 import fcntl
 import json
 import os
+import sys
 import urllib.request
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -50,8 +51,12 @@ def now_iso():
 
 
 def load_routes():
-    with open(ROUTES_PATH) as f:
-        return json.load(f)
+    try:
+        with open(ROUTES_PATH) as f:
+            return json.load(f)
+    except FileNotFoundError:
+        sys.exit(f"No {ROUTES_PATH}. The RMR Factory state lives on the Coder workspace dew-team: "
+                 "message Factory from a thread there.")
 
 
 def thread_for(run_id, routes):

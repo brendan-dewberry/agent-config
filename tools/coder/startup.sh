@@ -1,7 +1,8 @@
 #!/bin/sh
-# Brings back the T3 server, the agent-config sync and the Redo Agents tailnet
-# forwarder, none of which survive a workspace stop. Linked as ~/startup.sh,
-# which the Coder template runs on every start. Safe to rerun.
+# Brings back the T3 server, the agent-config sync, the Redo Agents tailnet
+# forwarder and the RMR Factory bridge, none of which survive a workspace
+# stop. Linked as ~/startup.sh, which the Coder template runs on every start.
+# Safe to rerun.
 export PATH="$HOME/.local/bin:$PATH"
 
 if ! pgrep -f "t3 serve" > /dev/null; then
@@ -57,6 +58,14 @@ old=$(sudo ss -ltnpH "sport = :443" | sed -n 's/.*pid=\([0-9]*\).*/\1/p' | head 
 sudo setsid nohup socat TCP-LISTEN:443,bind=127.0.0.1,fork,reuseaddr \
   EXEC:"$HOME/bin/agents-nc" > /tmp/agents-forward.log 2>&1 < /dev/null &
 
+# Send RMR Factory events to the T3 threads that own their runs
+# (skills/rmr-factory). It starts once the Factory state is on this workspace.
+if [ -f "$HOME/Documents/rmr-factory/routes.json" ] &&
+  ! pgrep -f "rmr-factory/scripts/[b]ridge.py" > /dev/null; then
+  setsid nohup python3 -I "$HOME/.agents/skills/rmr-factory/scripts/bridge.py" \
+    >> "$HOME/rmr-factory-bridge.log" 2>&1 < /dev/null &
+fi
+
 tries=0
 until t3 connect status 2>&1 | grep -q "can reach this machine" || [ "$tries" -ge 10 ]; do
   tries=$((tries + 1))
@@ -66,3 +75,8 @@ t3 connect status 2>&1 | grep -E "reach|Tunnel" || echo "T3 Connect not ready ye
 code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 https://agents.redo.builders/v2/me)
 echo "agents.redo.builders: HTTP $code (401 without a key means reachable)"
 cat "$HOME/.local/state/agent-config-sync" 2> /dev/null || echo "agent-config: first sync still running"
+if pgrep -f "rmr-factory/scripts/[b]ridge.py" > /dev/null; then
+  echo "rmr-factory bridge: running, log ~/rmr-factory-bridge.log"
+else
+  echo "rmr-factory bridge: not running"
+fi

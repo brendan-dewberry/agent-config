@@ -1,7 +1,8 @@
 # Coder workspace
 
 `startup.sh` brings the Coder workspace `dew-team` back after it starts: the T3
-server, the agent-config sync and the Redo Agents tailnet forwarder.
+server, the agent-config sync, the Redo Agents tailnet forwarder and the RMR
+Factory bridge.
 
 The `dev-workspace-monorepo` template runs `~/startup.sh` in the background on
 every start and writes its output to `~/startup.log`. On a Coder workspace,
@@ -25,6 +26,13 @@ skill the next time it reads that file.
 - Edit and push from the Mac. The workspace pulls over HTTPS without
   credentials, which works only while the repository is public; a private
   repository needs a read-only deploy key on the workspace.
+
+## RMR Factory bridge
+
+`skills/rmr-factory/scripts/bridge.py` sends RMR Factory events to the T3
+threads on this workspace that own their runs. `startup.sh` starts it once
+`~/Documents/rmr-factory/routes.json` exists. The `rmr-factory` skill covers
+its heartbeat, log and testing.
 
 ## Set up a new workspace
 
