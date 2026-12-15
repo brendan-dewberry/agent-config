@@ -61,6 +61,10 @@ threads, so Brendan can open a member's Work from T3 and steer it. Messages to
 an RMR Factory run still go through `relay.py`, so the run's updates return to
 the thread that owns it.
 
+A thread launched with `t3_thread_launch` joins the launcher's group, so it
+shows nested under the launcher. A coordinator stands on its own: right after
+launching one, call `t3_thread_group` with `action: "ungroup"` on it.
+
 ## Official references
 
 Consult these when host behavior is uncertain; do not reread all of them for
