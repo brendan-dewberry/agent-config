@@ -7,6 +7,7 @@ State lives outside this repository, in RMR_FACTORY_STATE_DIR or
 """
 
 import fcntl
+import glob
 import json
 import os
 import sys
@@ -18,6 +19,7 @@ API = "https://agents.redo.builders"
 FACTORY_AGENT_ID = "27ee6a6f-19c0-4be7-a1d0-1cb1b66efaec"
 STATE_DIR = os.environ.get("RMR_FACTORY_STATE_DIR") or os.path.expanduser("~/Documents/rmr-factory")
 ROUTES_PATH = os.path.join(STATE_DIR, "routes.json")
+DIGEST_DIR = os.path.join(STATE_DIR, "digests")
 
 
 def read_key():
@@ -85,3 +87,27 @@ def set_owner(routes, run_id, thread_id, label=None):
         runs.pop(run_id, None)
         return
     runs[run_id] = {"thread": thread_id, "label": label or (runs.get(run_id) or {}).get("label"), "since": now_iso()}
+
+
+def digest_path(thread_id):
+    """The file of Lead turn results held for a thread to read at its wake."""
+    return os.path.join(DIGEST_DIR, thread_id.replace("/", "_") + ".jsonl")
+
+
+def append_digest(thread_id, lines):
+    os.makedirs(DIGEST_DIR, exist_ok=True)
+    with open(digest_path(thread_id), "a") as f:
+        f.writelines(line + "\n" for line in lines)
+
+
+def take_digest(thread_id):
+    """Return and remove a thread's held entries. Renaming first leaves the bridge a fresh file to append to."""
+    path = digest_path(thread_id)
+    if os.path.exists(path):
+        os.rename(path, f"{path}.reading.{os.getpid()}")
+    entries = []
+    for claimed in sorted(glob.glob(glob.escape(path) + ".reading.*")):
+        with open(claimed) as f:
+            entries += [json.loads(line) for line in f if line.strip()]
+        os.remove(claimed)
+    return entries

@@ -6,6 +6,7 @@
   relay.py claim RUN_ID --thread THREAD_ID [--label LABEL]
   relay.py release RUN_ID
   relay.py routes
+  relay.py digest --thread THREAD_ID
 
 `send` posts a message to a Factory run, or to a member run Factory started,
 and once the API accepts it makes THREAD_ID the owner of that Factory run.
@@ -13,7 +14,8 @@ and once the API accepts it makes THREAD_ID the owner of that Factory run.
 and `release` change ownership without sending anything; a released run goes
 back to the default thread. bridge.py reads the same routes file to send each
 event to its owner. KEY is the Idempotency-Key: reuse it only to retry the
-same request.
+same request. `digest` prints, as a JSON list, the RMR Lead turn results the
+bridge held for THREAD_ID since the last call, and removes them.
 """
 
 import argparse
@@ -116,6 +118,9 @@ def main():
 
     commands.add_parser("routes")
 
+    digest_command = commands.add_parser("digest")
+    digest_command.add_argument("--thread", required=True)
+
     args = parser.parse_args()
     if args.command == "send":
         send(args)
@@ -126,6 +131,8 @@ def main():
         print(json.dumps({"claimed": run["id"], "owner": claim(run["id"], args.thread, args.label or run.get("title"))}))
     elif args.command == "release":
         release(args)
+    elif args.command == "digest":
+        print(json.dumps(factory.take_digest(args.thread), indent=2))
     else:
         print(json.dumps(factory.load_routes(), indent=2))
 
