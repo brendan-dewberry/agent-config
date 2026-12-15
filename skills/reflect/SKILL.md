@@ -21,5 +21,7 @@ installed symlinks to their source. User-scoped skills managed by agent-config
 live in its `skills/` directory, and its rulebook and playbooks live in
 `instructions/` and `playbooks/`. Repo-scoped skills live in their project.
 For a plugin-managed skill, propose an editable copy and leave the plugin
-cache intact. Apply only the approved local edits. Publishing is a separate
-request.
+cache intact. Apply only the approved edits, then finish them as
+`~/.agents/playbooks/instructions-and-configuration.md` says: an
+agent-config edit is committed and pushed to `origin main` in the same
+turn, without asking again.
