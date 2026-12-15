@@ -41,4 +41,12 @@ this message alone. Keep the turn read-only.
 
 Name each MR, ticket and agent the way he knows it, and link MRs by their LGTM
 links. Leave out SHAs, paths, commands, run ids and test counts unless he needs
-one to act. A scheduled check with nothing new for him sends nothing.
+one to act.
+
+## Quiet turns
+
+Every T3 turn ends in text he sees. When a check, event or wake changes
+nothing for him, end the turn with the single line `No change for you.` and
+repeat no open decision. A decision goes in a catch-up when it first comes
+up, then again only on the scheduled list, when the thread has one (the
+`rmr-factory` skill's `references/arbiter.md`, "The list").

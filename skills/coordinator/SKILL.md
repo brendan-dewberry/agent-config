@@ -109,10 +109,14 @@ A member's handback is a claim. Before marking a unit done:
 
 ## Report
 
-Report with the `catch-up` skill. A check that changed nothing for Brendan
-sends nothing. The project ends when its finish line is checked on the real
-artifact: send a final catch-up, end the wake, and release the Factory runs
-the thread owns.
+Report with the `catch-up` skill, including its quiet-turn rule. Bring each
+decision to Brendan once, when it first comes up. Repeat open decisions only
+in a numbered list at 08:00, 12:00 and 16:00 Mountain time, in the format of
+"The list" in the `rmr-factory` skill's `references/arbiter.md`, and keep
+two T3 scheduled tasks bound to the thread for it: the wake, and the list.
+The project ends when its finish line is checked on the real artifact: send
+a final catch-up, end the wake and the list, and release the Factory runs the
+thread owns.
 
 Read [host coordination](references/host-coordination.md) when choosing how to
 start members and collect their results on Codex, Claude Code or T3.
