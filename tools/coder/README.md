@@ -23,9 +23,10 @@ skill the next time it reads that file.
 - The last successful sync, with its time and commit, is in
   `~/.local/state/agent-config-sync`. Failures are appended to
   `~/agent-config-sync.log`.
-- Edit and push from the Mac. The workspace pulls over HTTPS without
-  credentials, which works only while the repository is public; a private
-  repository needs a read-only deploy key on the workspace.
+- Agents on the workspace commit and push their agent-config changes to
+  `origin main` themselves, through `gh`'s git credential (setup step 7).
+  Push the same turn: the sync's fast-forward pull fails while local
+  commits sit unpushed and the Mac pushes.
 
 ## RMR Factory bridge
 
@@ -50,4 +51,7 @@ its heartbeat, log and testing.
    helper refuses, so route git through glab:
    `git config --global --replace-all credential.https://gitlab.com.helper '!glab auth git-credential'`
    and `git config --global url.https://gitlab.com/.insteadOf git@gitlab.com:`.
-7. Run `bash ~/startup.sh`.
+7. Sign gh in to github.com with a fine-grained token limited to
+   `brendan-dewberry/agent-config`, Contents read and write:
+   `gh auth login --with-token`, then `gh auth setup-git`.
+8. Run `bash ~/startup.sh`.
