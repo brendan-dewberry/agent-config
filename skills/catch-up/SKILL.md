@@ -29,10 +29,11 @@ this message alone. Keep the turn read-only.
    nothing changed and nothing waits, say so and stop.
 2. List the decisions, riskiest first, about 30 words each: the call, your pick
    and why, what it changes for users or merchants, the evidence, and the risk,
-   even "Low risk: copy only." For a choice between options, give each option's
-   gain and cost in place of a risk line. When items share one call, such as a
-   set of MRs to merge, write the call and your pick once, then one line per
-   item.
+   even "Low risk: copy only." If your pick differs from one you gave him
+   before, say so and what changed. For a choice between options, give each
+   option's gain and cost in place of a risk line. When items share one call,
+   such as a set of MRs to merge, write the call and your pick once, then one
+   line per item.
 3. Then what happened, in under 100 words: one line per thing he asked for,
    saying what came of it and whether it is done, running, failed or
    unchecked. Put a screenshot or small diagram first when the change is

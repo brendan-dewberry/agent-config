@@ -104,6 +104,9 @@ included. State the choice in a few words, then read its playbook.
   rules into compaction and handoff summaries.
 - Lead with what waits on Brendan. For status and progress, write a catch-up
   with the `catch-up` skill.
+- Answer every question in his last message first, in its own words, before
+  acting on the rest of it. A message that carries a decision and a question
+  gets both: the decision acted on, the question answered.
 - Share a Redo MR by its actual LGTM link, never a GitLab link or a guessed URL
   pattern.
 
