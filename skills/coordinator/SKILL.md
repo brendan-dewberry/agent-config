@@ -92,8 +92,12 @@ A member's handback is a claim. Before marking a unit done:
 
 ## Keep it moving
 
-- Set the wake before ending a turn while members are working: a T3 scheduled
-  task, or `/loop 1h` in Claude Code. A promise to check later is not a wake.
+- Set the wake before ending a turn while members are working. For Factory
+  runs it is the `rmr-factory` bridge: own the run with `relay.py` and watch
+  each of its MRs with `relay.py watch-mr`, and the bridge wakes the thread
+  when something changes, so add no timed wake. For members that send no
+  events, use a T3 scheduled task, or `/loop 1h` in Claude Code. A promise to
+  check later is not a wake.
 - At each check, read every member's side effects: commits, pushes,
   pipelines, MR state and run status, not its status text. A member is stuck
   when it errors, cannot take a turn, or shows nothing new for longer than its
@@ -112,11 +116,10 @@ A member's handback is a claim. Before marking a unit done:
 Report with the `catch-up` skill, including its quiet-turn rule. Bring each
 decision to Brendan once, when it first comes up. Repeat open decisions only
 in a numbered list at 08:00, 12:00 and 16:00 Mountain time, in the format of
-"The list" in the `rmr-factory` skill's `references/arbiter.md`, and keep
-two T3 scheduled tasks bound to the thread for it: the wake, and the list.
-The project ends when its finish line is checked on the real artifact: send
-a final catch-up, end the wake and the list, and release the Factory runs the
-thread owns.
+"The list" in the `rmr-factory` skill's `references/arbiter.md`, from a T3
+scheduled task bound to the thread. The project ends when its finish line is
+checked on the real artifact: send a final catch-up, end the list and any
+timed wake, release the Factory runs the thread owns, and unwatch its MRs.
 
 Read [host coordination](references/host-coordination.md) when choosing how to
 start members and collect their results on Codex, Claude Code or T3.

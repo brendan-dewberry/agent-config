@@ -89,6 +89,13 @@ def set_owner(routes, run_id, thread_id, label=None):
     runs[run_id] = {"thread": thread_id, "label": label or (runs.get(run_id) or {}).get("label"), "since": now_iso()}
 
 
+def set_mr_watcher(routes, iid, thread_id, label=None):
+    """Make thread_id the thread told when merge request iid changes."""
+    mrs = routes.setdefault("mrs", {})
+    mrs[str(iid)] = {"thread": thread_id, "label": label or (mrs.get(str(iid)) or {}).get("label"),
+                     "since": now_iso()}
+
+
 def digest_path(thread_id):
     """The file of Lead turn results held for a thread to read at its wake."""
     return os.path.join(DIGEST_DIR, thread_id.replace("/", "_") + ".jsonl")

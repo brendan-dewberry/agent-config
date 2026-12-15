@@ -66,6 +66,25 @@ if [ -f "$HOME/Documents/rmr-factory/routes.json" ] &&
     >> "$HOME/rmr-factory-bridge.log" 2>&1 < /dev/null &
 fi
 
+# Restart the bridge when its heartbeat is more than 5 minutes old, which no
+# thread checks on a timer any more. The bridge then tells every thread that
+# owns a run or watches an MR. Like the sync loop, it runs from this string,
+# which must not contain the bridge's path: pgrep and pkill match on it.
+if ! pgrep -f "rmr-factory [w]atchdog loop" > /dev/null; then
+  setsid nohup sh -c ': rmr-factory watchdog loop
+    beat="$HOME/.local/state/rmr-factory-bridge"
+    scripts="$HOME/.agents/skills/rmr-factory/scripts"
+    while sleep 300; do
+      [ -f "$HOME/Documents/rmr-factory/routes.json" ] || continue
+      age=$(( $(date +%s) - $(stat -c %Y "$beat" 2> /dev/null || echo 0) ))
+      [ "$age" -gt 300 ] || continue
+      pkill -f "rmr-factory/scripts/[b]ridge.py"
+      sleep 5
+      RMR_BRIDGE_RESTART_REASON="heartbeat ${age}s old" setsid nohup python3 -I \
+        "$scripts/bridge.py" >> "$HOME/rmr-factory-bridge.log" 2>&1 < /dev/null &
+    done' > /dev/null 2>&1 < /dev/null &
+fi
+
 tries=0
 until t3 connect status 2>&1 | grep -q "can reach this machine" || [ "$tries" -ge 10 ]; do
   tries=$((tries + 1))

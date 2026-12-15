@@ -7,6 +7,8 @@
   relay.py release RUN_ID
   relay.py routes
   relay.py digest --thread THREAD_ID
+  relay.py watch-mr IID --thread THREAD_ID [--label LABEL]
+  relay.py unwatch-mr IID
 
 `send` posts a message to a Factory run, or to a member run Factory started,
 and once the API accepts it makes THREAD_ID the owner of that Factory run.
@@ -15,7 +17,10 @@ and `release` change ownership without sending anything; a released run goes
 back to the default thread. bridge.py reads the same routes file to send each
 event to its owner. KEY is the Idempotency-Key: reuse it only to retry the
 same request. `digest` prints, as a JSON list, the RMR Lead turn results the
-bridge held for THREAD_ID since the last call, and removes them.
+bridge held for THREAD_ID since the last call, and removes them. `watch-mr`
+has the bridge tell THREAD_ID when a redo merge request's head, state,
+finished pipeline, approvals or open threads change, and post `bugbot run`
+on each new head; it stops watching once the MR merges or closes.
 """
 
 import argparse
@@ -121,6 +126,14 @@ def main():
     digest_command = commands.add_parser("digest")
     digest_command.add_argument("--thread", required=True)
 
+    watch_command = commands.add_parser("watch-mr")
+    watch_command.add_argument("iid", type=int)
+    watch_command.add_argument("--thread", required=True)
+    watch_command.add_argument("--label")
+
+    unwatch_command = commands.add_parser("unwatch-mr")
+    unwatch_command.add_argument("iid", type=int)
+
     args = parser.parse_args()
     if args.command == "send":
         send(args)
@@ -133,6 +146,14 @@ def main():
         release(args)
     elif args.command == "digest":
         print(json.dumps(factory.take_digest(args.thread), indent=2))
+    elif args.command == "watch-mr":
+        with factory.editing_routes() as routes:
+            factory.set_mr_watcher(routes, args.iid, args.thread, args.label)
+        print(json.dumps({"watching": args.iid, "thread": args.thread}))
+    elif args.command == "unwatch-mr":
+        with factory.editing_routes() as routes:
+            entry = routes.get("mrs", {}).pop(str(args.iid), None)
+        print(json.dumps({"unwatched": args.iid, "was": entry}))
     else:
         print(json.dumps(factory.load_routes(), indent=2))
 

@@ -46,8 +46,11 @@ one to act.
 
 ## Quiet turns
 
-Every T3 turn ends in text he sees. When a check, event or wake changes
-nothing for him, end the turn with the single line `No change for you.` and
-repeat no open decision. A decision goes in a catch-up when it first comes
+Every T3 turn ends in text he sees, so a turn that changes nothing for him
+still costs his attention. Don't start turns on a timer to look for news:
+let events wake the thread (for Factory work, the `rmr-factory` bridge sends
+member finishes, MR changes, questions and stops), and keep only the
+scheduled list. When a turn still changes nothing for him, end it with the
+single line `No change for you.` and repeat no open decision. A decision goes in a catch-up when it first comes
 up, then again only on the scheduled list, when the thread has one (the
 `rmr-factory` skill's `references/arbiter.md`, "The list").

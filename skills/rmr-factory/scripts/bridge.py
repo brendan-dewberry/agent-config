@@ -5,15 +5,23 @@ Usage: bridge.py              (started by tools/coder/startup.sh on dew-team)
        bridge.py --dry-run --cycles N   (print what it would send, change nothing)
 
 A run a thread owns in routes.json gets a live event stream: every question,
-stop and failure from it reaches the owner within seconds. RMR Lead's turn
-results (`lead_update`) and its Slack DMs are not sent: they are appended to
-the owner's digest file, which the thread reads at its wake with
-`relay.py digest`. Once a
-minute one call lists recent Factory runs, which finds new runs and catches
-DMs, failures and needs-attention changes on runs nobody claimed; those go to
-the default thread. Delivery uses `t3 thread send`, one message per thread,
-and waits while a thread has a question pending. A thread that no longer
-exists or is archived hands its runs back to the default thread.
+stop and failure from it reaches the owner within seconds. When one of its
+members finishes, the owner gets `member_finished` with the Lead's next turn
+result. Other RMR Lead turn results (`lead_update`) and its Slack DMs are not
+sent: they are appended to the owner's digest file, which the thread reads
+with `relay.py digest`. Once a minute one call lists recent Factory runs,
+which finds new runs and catches DMs, failures and needs-attention changes on
+runs nobody claimed; those go to the default thread.
+
+Every five minutes the bridge reads each merge request a thread watches
+(`relay.py watch-mr`) and sends `mr_changed` when its head, state, finished
+pipeline, approvals or open threads changed. On a new head it posts
+`bugbot run` unless one is already there. A thread hears from the bridge only
+when one of these happens, so it needs no timed wake.
+
+Delivery uses `t3 thread send`, one message per thread, and waits while a
+thread has a question pending. A thread that no longer exists or is archived
+hands its runs back to the default thread and loses its MR watches.
 
 Cursors live in watch-state.json in the state directory, so a restart resumes
 where it stopped. Run one copy: a lock in the state directory enforces it.
@@ -24,12 +32,14 @@ import fcntl
 import http.client
 import json
 import os
+import shutil
 import subprocess
 import sys
 import threading
 import time
 import urllib.error
 import urllib.request
+from datetime import datetime
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -42,6 +52,13 @@ LIST_SECONDS = 60
 FLUSH_SECONDS = 15
 STREAM_READ_TIMEOUT = 120
 API_ALERT_SECONDS = 600
+MR_SECONDS = 300
+# A finished member is sent with the Lead's next turn result; without one in this time it is sent alone.
+SETTLE_WAIT_SECONDS = 900
+GITLAB_PROJECT = "86134161"
+LGTM_MR = f"https://lgtm.redo.builders/mr/{GITLAB_PROJECT}/"
+GLAB = shutil.which("glab") or "/usr/local/bin/glab"
+FINISHED_PIPELINE = {"success", "failed", "canceled", "skipped"}
 DM_TOOLS = {"slack_direct_message"}
 QUESTION_TOOLS = {"ask_user"}
 # Kept for the owner's wake instead of sent: most Lead turns need nothing from the owner.
@@ -110,10 +127,43 @@ def classify(work, event, owned):
     elif kind.startswith("work.") and kind.endswith("stopped"):
         # work.spend_stopped carries costUsd and limitUsd: a run at its limit resumes only on a person's reply.
         found.append({**base, "kind": "run_stopped", "reason": kind[len("work."):], "data": data})
+    elif owned and kind == "work.child_settled":
+        found.append({**base, "kind": "member_finished", "member": data.get("childWorkId"),
+                      "outcome": data.get("outcome"), "settledBy": data.get("settledBy")})
     elif kind.endswith(".failed") or kind.endswith(".error"):
         found.append({**base, "kind": "run_failed", "eventType": kind, "data": json.dumps(data)[:1000]})
     elif owned and kind == "turn.completed" and data.get("result"):
         found.append({**base, "kind": "lead_update", "text": str(data["result"])[:4000]})
+    return found
+
+
+def pair_finished_members(known, found):
+    """Hold a finished member until the Lead's next turn result, then send both as one member_finished.
+
+    Call with the lock held. known is the run's entry in state["works"]."""
+    out = []
+    for event in found:
+        if event["kind"] == "member_finished":
+            known.setdefault("finished", []).append({**event, "heldAt": time.time()})
+        elif event["kind"] == "lead_update" and known.get("finished"):
+            members = known.pop("finished")
+            out.append({**{k: v for k, v in members[-1].items() if k != "heldAt"}, "kind": "member_finished",
+                        "members": [{k: m.get(k) for k in ("member", "outcome", "settledBy")} for m in members],
+                        "leadUpdate": event["text"], "createdAt": event.get("createdAt")})
+        else:
+            out.append(event)
+    return out
+
+
+def release_overdue_members(state, owned):
+    """Send finished members whose Lead turn never came. Call with the lock held."""
+    found = []
+    for run_id in owned:
+        known = state["works"].get(run_id) or {}
+        held = known.get("finished")
+        if held and time.time() - held[0]["heldAt"] > SETTLE_WAIT_SECONDS:
+            known.pop("finished")
+            found += [(run_id, {k: v for k, v in m.items() if k != "heldAt"}) for m in held]
     return found
 
 
@@ -161,12 +211,13 @@ def stream(run_id, state):
                         event = json.loads("\n".join(data_lines))
                         data_lines = []
                         found = classify(work, event, owned=True)
-                        enqueue([(run_id, e) for e in found])
                         with lock:
+                            found = pair_finished_members(state["works"][run_id], found)
                             state["works"][run_id]["cursor"] = event.get("cursor", cursor)
                             for e in found:
                                 if e["kind"] in STREAMED_ACTIVITY:
                                     state["works"][run_id]["streamed"] = STREAMED_ACTIVITY[e["kind"]]
+                        enqueue([(run_id, e) for e in found])
                         if run_id not in factory.load_routes().get("runs", {}):
                             break
             # The server ends streams on its own schedule; an ended stream is not a result.
@@ -268,8 +319,119 @@ def check_runs(state, pages, owned):
         with lock:
             known["cursor"] = cursor
             known["updatedAt"] = work.get("updatedAt")
+    with lock:
+        found += release_overdue_members(state, owned)
     enqueue(found)
     state["floor"] = max(floor, known_max)
+
+
+class GitLabError(Exception):
+    pass
+
+
+def glab(path, method="GET", fields=None):
+    command = [GLAB, "api", path] + (["-X", method] if method != "GET" else [])
+    for key, value in (fields or {}).items():
+        command += ["-f", f"{key}={value}"]
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, timeout=30)
+    except subprocess.TimeoutExpired as error:
+        raise GitLabError(f"{path}: timed out") from error
+    if result.returncode != 0:
+        raise GitLabError(f"{path}: {(result.stderr or result.stdout).strip()[:300]}")
+    try:
+        return json.loads(result.stdout)
+    except json.JSONDecodeError as error:
+        raise GitLabError(f"{path}: not JSON") from error
+
+
+def mr_snapshot(iid):
+    """The fields of a merge request whose change a watching thread hears about."""
+    base = f"projects/{GITLAB_PROJECT}/merge_requests/{iid}"
+    mr = glab(base)
+    approvals = glab(base + "/approvals")
+    unresolved, page = 0, 1
+    while True:
+        discussions = glab(f"{base}/discussions?per_page=100&page={page}")
+        unresolved += sum(1 for d in discussions
+                          if any(n.get("resolvable") and not n.get("resolved") for n in d.get("notes", [])))
+        if len(discussions) < 100:
+            break
+        page += 1
+    # The parent pipeline: merged-results pipelines run on a merge commit, so their sha is not the head's.
+    pipeline = mr.get("head_pipeline") or {}
+    return {"title": mr.get("title"), "sha": mr.get("sha"), "state": mr.get("state"),
+            "pipelineId": pipeline.get("id"), "pipeline": pipeline.get("status"),
+            "approvals": len(approvals.get("approved_by") or []), "unresolved": unresolved}
+
+
+def mr_changes(old, new):
+    changes = {key: [old.get(key), new[key]] for key in ("sha", "state", "approvals") if old.get(key) != new[key]}
+    finished = (new["pipelineId"], new["pipeline"]) != (old.get("pipelineId"), old.get("pipeline"))
+    if finished and new["pipeline"] in FINISHED_PIPELINE:
+        changes["pipeline"] = [old.get("pipeline"), new["pipeline"]]
+    if new["unresolved"] > old.get("unresolved", 0):
+        changes["unresolved"] = [old.get("unresolved"), new["unresolved"]]
+    return changes
+
+
+def parse_time(text):
+    return datetime.fromisoformat(text.replace("Z", "+00:00"))
+
+
+def post_bugbot(iid, sha):
+    """Post `bugbot run` for a new head unless a person or agent already did. Returns whether it posted."""
+    base = f"projects/{GITLAB_PROJECT}/merge_requests/{iid}"
+    committed = parse_time(glab(f"projects/{GITLAB_PROJECT}/repository/commits/{sha}")["committed_date"])
+    notes = glab(f"{base}/notes?sort=desc&order_by=created_at&per_page=50")
+    if any(n.get("body", "").strip().lower() == "bugbot run" and parse_time(n["created_at"]) >= committed
+           for n in notes):
+        return False
+    if DRY_RUN:
+        log(f"dry run: would post bugbot run on !{iid} for {sha[:11]}")
+    else:
+        glab(base + "/notes", "POST", {"body": "bugbot run"})
+    return True
+
+
+def check_mrs(state):
+    """Tell each watching thread what changed on its merge requests since the last check."""
+    watched = factory.load_routes().get("mrs", {})
+    snapshots = {}
+    for iid in watched:
+        try:
+            snapshots[iid] = mr_snapshot(iid)
+        except GitLabError as error:
+            log(f"MR !{iid}: {error}")
+    events, new_heads = [], []
+    with lock:
+        seen = state.setdefault("mrs", {})
+        for iid in [i for i in seen if i not in watched]:
+            seen.pop(iid)
+        for iid, new in snapshots.items():
+            old = seen.get(iid)
+            seen[iid] = {**new, "bugbotFor": (old or {}).get("bugbotFor")}
+            changes = mr_changes(old, new) if old else {}  # the first read is the baseline
+            if not changes:
+                continue
+            events.append({"kind": "mr_changed", "thread": watched[iid]["thread"], "mr": int(iid),
+                           "title": new["title"], "link": LGTM_MR + iid, "changes": changes})
+            if "sha" in changes and new["state"] == "opened" and seen[iid]["bugbotFor"] != new["sha"]:
+                new_heads.append((events[-1], iid, new["sha"]))
+    for event, iid, sha in new_heads:
+        try:
+            event["bugbotPosted"] = post_bugbot(iid, sha)
+            with lock:
+                state["mrs"][iid]["bugbotFor"] = sha
+        except GitLabError as error:
+            event["bugbotError"] = str(error)
+    enqueue([(None, e) for e in events])
+    done = [iid for iid, new in snapshots.items() if new["state"] in ("merged", "closed")]
+    if done and not DRY_RUN:
+        with factory.editing_routes() as routes:
+            for iid in done:
+                routes.get("mrs", {}).pop(iid, None)
+        log(f"stopped watching merged or closed MRs: {', '.join(done)}")
 
 
 def thread_state(thread_id):
@@ -307,7 +469,7 @@ def flush():
     routes = factory.load_routes()
     by_thread, held = {}, []
     for run_id, event in pending:
-        by_thread.setdefault(factory.thread_for(run_id, routes), []).append((run_id, event))
+        by_thread.setdefault(event.get("thread") or factory.thread_for(run_id, routes), []).append((run_id, event))
     default = routes["default"]
     handed_back = {}
     for thread_id in list(by_thread):
@@ -318,10 +480,13 @@ def flush():
             held += by_thread.pop(thread_id)
         elif status == "closed":
             items = by_thread.pop(thread_id)
-            for run_id in {r for r, _ in items}:
-                if not DRY_RUN:
-                    with factory.editing_routes() as editable:
+            if not DRY_RUN:
+                with factory.editing_routes() as editable:
+                    for run_id in {r for r, _ in items if r}:
                         factory.set_owner(editable, run_id, default)
+                    for iid, entry in list(editable.get("mrs", {}).items()):
+                        if entry.get("thread") == thread_id:
+                            editable["mrs"].pop(iid)
             handed_back[thread_id] = len(items)
             by_thread.setdefault(default, []).extend(items)
     if default in by_thread:
@@ -376,7 +541,14 @@ def main():
     started = {path: os.path.getmtime(path) for path in SOURCES}
     state = load_state()
     log(f"bridge started, {len(state['works'])} runs known, dry run {DRY_RUN}")
-    failing_since, alerted, cycle, next_list = None, False, 0, 0
+    # Set by the watchdog in tools/coder/startup.sh. Popped so a self-restart doesn't repeat the notice.
+    restart_reason = os.environ.pop("RMR_BRIDGE_RESTART_REASON", None)
+    if restart_reason:
+        routes = factory.load_routes()
+        owners = {e["thread"] for e in list(routes.get("runs", {}).values()) + list(routes.get("mrs", {}).values())}
+        enqueue([(None, {"kind": "bridge_restarted", "thread": t, "reason": restart_reason})
+                 for t in owners | {routes["default"]}])
+    failing_since, alerted, cycle, next_list, next_mrs = None, False, 0, 0, 0
     while CYCLES is None or cycle < CYCLES:
         if any(os.path.getmtime(p) != t for p, t in started.items()):
             log("source changed, restarting")
@@ -401,6 +573,11 @@ def main():
             with lock:
                 save_state(state)
             heartbeat({"streams": len(streams), "queued": len(outbox), "failingSince": failing_since})
+        if time.time() >= next_mrs:
+            check_mrs(state)
+            next_mrs = time.time() + MR_SECONDS
+            with lock:
+                save_state(state)
         flush()
         if CYCLES is not None and cycle >= CYCLES:
             break
