@@ -40,6 +40,9 @@ FLUSH_SECONDS = 15
 STREAM_READ_TIMEOUT = 120
 API_ALERT_SECONDS = 600
 DM_TOOLS = {"slack_direct_message"}
+QUESTION_TOOLS = {"ask_user"}
+# The activity each streamed event implies, so the list check doesn't report it a second time.
+STREAMED_ACTIVITY = {"run_question": "needs_attention", "run_stopped": "stopped"}
 ATTENTION_ACTIVITY = {"needs_attention", "stopped"}
 STATE_PATH = os.path.join(factory.STATE_DIR, "watch-state.json")
 HEARTBEAT = os.path.expanduser("~/.local/state/rmr-factory-bridge")
@@ -88,11 +91,17 @@ def classify(work, event, owned):
     data = event.get("data") or {}
     if kind == "actions.requested":
         for call in data.get("calls", []):
+            args = call.get("args") or {}
             if call.get("toolName") in DM_TOOLS:
-                args = call.get("args") or {}
                 found.append({**base, "kind": "slack_dm",
                               "to": args.get("to") or args.get("user") or args.get("recipient"),
                               "text": (args.get("text") or args.get("markdown") or json.dumps(args))[:4000]})
+            elif call.get("toolName") in QUESTION_TOOLS:
+                found.append({**base, "kind": "run_question", "prompt": str(args.get("prompt") or "")[:4000],
+                              "choices": args.get("choices")})
+    elif kind.startswith("work.") and kind.endswith("stopped"):
+        # work.spend_stopped carries costUsd and limitUsd: a run at its limit resumes only on a person's reply.
+        found.append({**base, "kind": "run_stopped", "reason": kind[len("work."):], "data": data})
     elif kind.endswith(".failed") or kind.endswith(".error"):
         found.append({**base, "kind": "run_failed", "eventType": kind, "data": json.dumps(data)[:1000]})
     elif owned and kind == "turn.completed" and data.get("result"):
@@ -143,9 +152,13 @@ def stream(run_id, state):
                     elif not line and data_lines:
                         event = json.loads("\n".join(data_lines))
                         data_lines = []
-                        enqueue([(run_id, e) for e in classify(work, event, owned=True)])
+                        found = classify(work, event, owned=True)
+                        enqueue([(run_id, e) for e in found])
                         with lock:
                             state["works"][run_id]["cursor"] = event.get("cursor", cursor)
+                            for e in found:
+                                if e["kind"] in STREAMED_ACTIVITY:
+                                    state["works"][run_id]["streamed"] = STREAMED_ACTIVITY[e["kind"]]
                         if run_id not in factory.load_routes().get("runs", {}):
                             break
             # The server ends streams on its own schedule; an ended stream is not a result.
@@ -228,12 +241,17 @@ def check_runs(state, pages, owned):
             known["cursor"] = get(f"/v2/works/{run_id}/status").get("eventCursor") or 0
         elif new:
             known["cursor"] = floor
-        if state["initialized"] and work.get("activity") in ATTENTION_ACTIVITY \
-                and work.get("activity") != known.get("activity"):
-            status = get(f"/v2/works/{run_id}/status")
-            found.append((run_id, {"kind": "run_" + work["activity"], "workId": run_id,
-                                   "workTitle": work.get("title"), "questions": status.get("questions")}))
-        known["activity"] = work.get("activity")
+        activity = work.get("activity")
+        if state["initialized"] and activity in ATTENTION_ACTIVITY and activity != known.get("activity"):
+            # The stream reports an owned run's questions and stops as they happen; this check is the
+            # backstop for unowned runs and for anything the stream's classify() doesn't recognize.
+            if known.get("streamed") != activity:
+                status = get(f"/v2/works/{run_id}/status")
+                found.append((run_id, {"kind": "run_" + activity, "workId": run_id,
+                                       "workTitle": work.get("title"), "questions": status.get("questions")}))
+        if activity != known.get("activity"):
+            known.pop("streamed", None)
+        known["activity"] = activity
         if run_id in owned or work.get("updatedAt") == known.get("updatedAt"):
             continue
         events, cursor = new_events(run_id, known["cursor"])
