@@ -13,7 +13,7 @@ Usage: ./install.sh [--dry-run] [--backup] [--target DIRECTORY]
 Create links for the rulebook, worker rules, playbooks and skills.
 If TARGET/Repo/redo is a checkout, also link and locally exclude its personal
 instructions.
-On a Coder workspace, also link ~/startup.sh, which the template runs at start.
+On a Coder workspace, also link ~/startup.sh and ~/.local/bin/waypoint-query.
 Existing files cause installation to stop unless --backup is supplied.
 --dry-run prints the plan without changing files.
 --target installs into another home directory, useful for a preview or test.
@@ -77,6 +77,7 @@ fi
 
 if [[ "${CODER:-}" == true ]]; then
   add_link "$repo_dir/tools/coder/startup.sh" startup.sh
+  add_link "$repo_dir/tools/coder/waypoint-query" .local/bin/waypoint-query
 fi
 
 for skill_dir in "$repo_dir"/skills/*; do

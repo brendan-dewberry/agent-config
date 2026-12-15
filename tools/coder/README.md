@@ -28,6 +28,20 @@ skill the next time it reads that file.
   Push the same turn: the sync's fast-forward pull fails while local
   commits sit unpushed and the Mac pushes.
 
+## Waypoint
+
+Run `waypoint-query 'SELECT 1'` on Coder. Startup runs the same check and
+logs the result in `~/startup.log`. A failure leaves the other services up.
+Each call connects through a private Unix socket and the workspace's
+Tailscale client. It sets the session to read-only with a 20-second statement
+timeout. Waypoint controls the actual permissions.
+
+The workspace identity needs access to `waypoint-db` on port 5432 and
+read permission on `redo`. If Tailscale reports `no such host`, check the
+workspace grant with Infra. A developer's Mac and a tagged Coder workspace
+have separate identities. Retry the command after access changes. No
+restart is needed.
+
 ## RMR Factory bridge
 
 `skills/rmr-factory/scripts/bridge.py` sends RMR Factory events to the T3
@@ -41,7 +55,7 @@ its heartbeat, log and testing.
 2. Link the Redo checkout where `install.sh` looks for it:
    `ln -s ~/project ~/Repo/redo`.
 3. Run `~/Repo/agent-config/install.sh`. On Coder it also links
-   `~/startup.sh`.
+   `~/startup.sh` and `~/.local/bin/waypoint-query`.
 4. Copy the Redo Agents API key from the Mac to
    `~/.config/redo-agents/api-key` with mode `600`, without printing it.
 5. Sign T3 in as brendan@redo.com with `t3 connect link --headless`, then

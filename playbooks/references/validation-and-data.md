@@ -36,7 +36,11 @@ Brendan's additions follow.
 - Preserve selected environments, stores and running stacks. Never switch
   stores, restore data or stop another stack to save cost.
 
-## Local Waypoint query
+## Waypoint query
+
+On Coder, run `waypoint-query '<query>'`. It sets read-only mode and a
+20-second statement timeout. If the workspace lacks access, report that
+limit. The [Coder guide](../../tools/coder/README.md#waypoint) covers setup.
 
 Brendan's Mac reaches Waypoint over Tailscale with the local `psql`. Take the
 DSN from the checkout's `conf.sh` (`CRDB_URL` or `CRDB_UPSTREAM_URL`, whichever

@@ -80,3 +80,10 @@ if pgrep -f "rmr-factory/scripts/[b]ridge.py" > /dev/null; then
 else
   echo "rmr-factory bridge: not running"
 fi
+
+# The probe uses the same workspace identity and query path as the caller.
+if "$HOME/Repo/agent-config/tools/coder/waypoint-query" 'SELECT 1' > /dev/null; then
+  echo "Waypoint: ready (waypoint-query)"
+else
+  echo "Waypoint: unavailable. Check the workspace's Tailscale access to waypoint-db."
+fi

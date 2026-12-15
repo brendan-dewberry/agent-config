@@ -1,0 +1,36 @@
+#!/bin/sh
+# Give psql one private connection through Coder's userspace Tailscale.
+set -eu
+if [ "$#" -ne 1 ]; then
+  echo "Usage: waypoint-query 'SELECT ...'" >&2
+  exit 2
+fi
+
+dir=$(mktemp -d /tmp/waypoint.XXXXXXXX)
+socket=$dir/.s.PGSQL.5432
+socat -d0 "UNIX-LISTEN:$socket" EXEC:"tailscale nc waypoint-db.tailf3d5b.ts.net 5432" &
+relay=$!
+cleanup() {
+  kill "$relay" 2>/dev/null || :
+  wait "$relay" 2>/dev/null || :
+  rm -f "$socket"
+  rmdir "$dir"
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+
+tries=0
+until [ -S "$socket" ]; do
+  kill -0 "$relay" 2>/dev/null && [ "$tries" -lt 50 ] || {
+    echo "Waypoint socket failed to start" >&2
+    exit 1
+  }
+  sleep 0.02
+  tries=$((tries + 1))
+done
+
+# A shell configured for another database must still use this socket.
+unset PGHOSTADDR PGSERVICE PGOPTIONS
+psql -Xwq "host=$dir port=5432 dbname=redo connect_timeout=8" -v ON_ERROR_STOP=1 \
+  -c 'SET default_transaction_read_only = on' \
+  -c "SET statement_timeout = '20s'" -c "$1"
