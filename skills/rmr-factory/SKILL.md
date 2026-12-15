@@ -121,8 +121,9 @@ the member through relay.py instead of reporting the MR as ready.
 
 RMR Lead's turn results (`lead_update`, with `text`) and the Slack DMs of
 runs you own (`slack_dm`) don't arrive as messages: most need nothing from
-you, and a question for you arrives as `run_question`. The bridge appends them to your
-thread's digest. At each scheduled wake or sweep, read and clear it:
+you, and a question for you arrives as `run_question`. The bridge appends
+them to your thread's digest. At each scheduled wake or sweep, read and
+clear it:
 
 ```sh
 python3 -I $R digest --thread <your thread id>
