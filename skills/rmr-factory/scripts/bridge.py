@@ -5,9 +5,10 @@ Usage: bridge.py              (started by tools/coder/startup.sh on dew-team)
        bridge.py --dry-run --cycles N   (print what it would send, change nothing)
 
 A run a thread owns in routes.json gets a live event stream: every question,
-stop, Slack DM and failure from it reaches the owner within seconds. RMR Lead's
-turn results (`lead_update`) are not sent: they are appended to the owner's
-digest file, which the thread reads at its wake with `relay.py digest`. Once a
+stop and failure from it reaches the owner within seconds. RMR Lead's turn
+results (`lead_update`) and its Slack DMs are not sent: they are appended to
+the owner's digest file, which the thread reads at its wake with
+`relay.py digest`. Once a
 minute one call lists recent Factory runs, which finds new runs and catches
 DMs, failures and needs-attention changes on runs nobody claimed; those go to
 the default thread. Delivery uses `t3 thread send`, one message per thread,
@@ -45,6 +46,9 @@ DM_TOOLS = {"slack_direct_message"}
 QUESTION_TOOLS = {"ask_user"}
 # Kept for the owner's wake instead of sent: most Lead turns need nothing from the owner.
 DIGEST_KINDS = {"lead_update"}
+# A claimed run asks its owner with ask_user, so its DMs wait for the wake too. Unclaimed runs (Porter,
+# Slack-started work) ask only by DM, so theirs still reach the default thread at once.
+CLAIMED_DIGEST_KINDS = {"slack_dm"}
 # The activity each streamed event implies, so the list check doesn't report it a second time.
 STREAMED_ACTIVITY = {"run_question": "needs_attention", "run_stopped": "stopped"}
 ATTENTION_ACTIVITY = {"needs_attention", "stopped"}
@@ -327,15 +331,20 @@ def flush():
         if status == "closed" and not default_warned[0]:
             log(f"default thread {default} is closed or archived; holding its events until routes.json names another")
         default_warned[0] = status == "closed"
+    claimed = routes.get("runs", {})
+
+    def to_digest(run_id, event):
+        return event["kind"] in DIGEST_KINDS or (event["kind"] in CLAIMED_DIGEST_KINDS and run_id in claimed)
+
     for thread_id in list(by_thread):
-        held_back = [(r, e) for r, e in by_thread[thread_id] if e["kind"] in DIGEST_KINDS]
+        held_back = [(r, e) for r, e in by_thread[thread_id] if to_digest(r, e)]
         if held_back:
             lines = [json.dumps({**e, "factoryRun": r}) for r, e in held_back]
             if DRY_RUN:
                 log(f"dry run: {len(lines)} events to the digest of {thread_id}")
             else:
                 factory.append_digest(thread_id, lines)
-            by_thread[thread_id] = [(r, e) for r, e in by_thread[thread_id] if e["kind"] not in DIGEST_KINDS]
+            by_thread[thread_id] = [(r, e) for r, e in by_thread[thread_id] if not to_digest(r, e)]
             if not by_thread[thread_id]:
                 del by_thread[thread_id]
     for thread_id, items in by_thread.items():
