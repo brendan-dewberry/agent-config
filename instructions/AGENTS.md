@@ -107,8 +107,9 @@ included. State the choice in a few words, then read its playbook.
 - Answer every question in his last message first, in its own words, before
   acting on the rest of it. A message that carries a decision and a question
   gets both: the decision acted on, the question answered.
-- Share a Redo MR by its actual LGTM link, never a GitLab link or a guessed URL
-  pattern.
+- Every time you name a Redo MR to Brendan, write it as its LGTM link:
+  `[!<iid>](https://lgtm.redo.builders/mr/86134161/<iid>)`, in summaries,
+  lists and passing mentions alike. Never a GitLab link or a bare `!<iid>`.
 
 ## Pause and pick up
 
