@@ -16,7 +16,7 @@ which Brendan reaches from his phone, the web or his Mac. A short project can
 have its coordinator anywhere.
 
 This skill grants no release, merge or production-write permission and adds no
-approval gate of its own.
+approval gate of its own. What a coordinator may decide is under Decide.
 
 ## Start
 
@@ -72,7 +72,7 @@ Every brief carries:
 - Starting evidence and links.
 - The workflow, environment and runtime, plus the playbook rules that apply,
   because cloud agents cannot read Brendan's files.
-- What to hand back, and when.
+- What to hand back, and when, and that questions come to the coordinator.
 
 An RMR Lead brief follows the `rmr-factory` skill: it names the ticket or the
 owner and adds no limits Brendan did not ask for.
@@ -112,6 +112,49 @@ A member's handback is a claim. Before marking a unit done:
 - A member waiting on a question is not stuck. Answer it when the answer is
   inside the approved scope; otherwise put it in the catch-up with your
   recommendation.
+
+## Drive
+
+You own the outcome, so quiet work is yours to move, not only stuck work.
+Run a drive pass at every wake and before every list:
+
+1. For each unit, write its next action, its owner and when it is due in the
+   record. Read the artifact for it: run, MR, pipeline, threads.
+2. Act on every unit that has no owner, is past due, or waits on something
+   you can clear: a conflicted MR (`has_conflicts`) gets main merged in by its
+   owner, a red job gets a retry or a fix round, a Bugbot-ready head gets
+   `bugbot run`, open review threads go back to the owner, a clean green MR
+   gets checked against its release checks.
+3. An MR or run with no activity for 3 days gets an action today: a nudge, a
+   fresh run, a default (below), or a close. Activity resets its clock.
+4. The pass is done when every unit has an owner and a due time in the future,
+   or sits on the list as Brendan's call.
+
+## Decide
+
+Make every call you can undo, and keep Brendan informed instead of waiting
+on him.
+
+- **Standing authority.** Without asking, have members merge main into
+  their branches and resolve conflicts, retry flaky or infra jobs, start fix
+  rounds, split an MR that grew past one reviewable change, trigger Bugbot,
+  close a draft that another MR superseded, reopen an MR closed for
+  inactivity whose work is still live, and answer questions inside the
+  approved scope. Coordinators still write no product code: members do the
+  edits.
+- **Default and proceed.** A reversible call that Brendan would want to hear
+  about goes on the next list as "Doing X at <time> unless you say
+  otherwise", with the reason. At that time, if he has not objected, do it
+  and record it. Give him at least one list between posting and acting.
+- **Brendan's calls.** Product scope and design, approving or merging from
+  his account, deploys, production writes or deleted data, merchant
+  settings, saves to an agent's instructions, and messages to people outside
+  the work wait for his answer. A choice only he can make goes on the list
+  as a question with your recommendation.
+
+Members bring their questions to you, not to Brendan: every brief says so,
+and Factory runs ask on the run. When a member messages him directly, answer
+it yourself if you can, and tell him at the next list that it is handled.
 - Brendan may open any member's thread and direct it himself. At the next
   check, read what changed and update the record.
 - On "stop" or "hold", tell every member to stop writing and report where it
@@ -123,7 +166,10 @@ Report with the `catch-up` skill, including its quiet-turn rule. Bring each
 decision to Brendan once, when it first comes up. Repeat open decisions only
 in a numbered list at 08:00, 12:00 and 16:00 Mountain time, in the format of
 "The list" in the `rmr-factory` skill's `references/arbiter.md`, from a T3
-scheduled task bound to the thread. The project ends when its finish line is
+scheduled task bound to the thread. Each list carries the defaults you will
+act on, and the 16:00 list adds a "Done without you" line: what you decided
+or cleared since the last 16:00 list, so Brendan can audit it after the fact.
+The project ends when its finish line is
 checked on the real artifact: send a final catch-up, end the list and any
 timed wake, release the Factory runs the thread owns, and unwatch its MRs.
 
