@@ -89,6 +89,9 @@ A member's handback is a claim. Before marking a unit done:
   fixes back to the owner, and file a problem `main` already has as a
   follow-up.
 - Keep evidence from an earlier head labeled with that head.
+- Run app stacks and installs on a member's own environment. `dew-team` hosts
+  T3 and the bridge, and a full stack there exhausts its memory and restarts
+  the workspace.
 
 ## Keep it moving
 
@@ -103,6 +106,9 @@ A member's handback is a claim. Before marking a unit done:
   when it errors, cannot take a turn, or shows nothing new for longer than its
   kind of work normally takes. Replace a stuck member at once with a fresh one
   briefed from the record.
+- When an MR in a stack merges, have the next MR's owner merge main into it at
+  once, then check its diff and `has_conflicts`. A squash merge leaves the next
+  MR conflicted, with the merged MR's changes still in its diff.
 - A member waiting on a question is not stuck. Answer it when the answer is
   inside the approved scope; otherwise put it in the catch-up with your
   recommendation.

@@ -18,6 +18,11 @@ this message alone. Keep the turn read-only.
   `glab api projects/86134161/merge_requests/<iid>` for its draft state, head
   pipeline and `detailed_merge_status`, plus `/discussions` and `/approvals`.
   Every unresolved thread blocks the merge, bot suggestions included.
+  `detailed_merge_status` names only the first blocker, so read
+  `has_conflicts` too.
+- Before asking Brendan to approve an MR, read its author and its "Needs a
+  person's review" note. He can't approve an MR he authored, and the note
+  names what clears the hold, such as screenshots or another engineer.
 - A decision is a call only Brendan can make: a product choice, an approval,
   an irreversible step, access you lack. Do work you can do yourself instead of
   listing it. Carry forward decisions still open from before his last message,
