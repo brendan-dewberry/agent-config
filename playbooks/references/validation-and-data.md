@@ -2,10 +2,10 @@
 
 Redo's policy for choosing proof depth and database access is
 `.agents/skills/rmr-engineer/references/validation.md` in the active checkout.
-Read it when planning checks. All Bazel commands, builds, type checks, lint,
-generation, dependency installation and application tests run in Cloud, quick
-checks and manage scripts included. Local work is source editing, Git, static
-document and config checks, existing API tools and the bounded queries below.
+Use it for proof depth. The [data maintenance playbook](../data-maintenance.md)
+overrides its Cloud requirements for manage scripts and backfills. For other
+work, follow the Cloud rules in `AGENTS.local.md`. Existing API tools and the
+bounded queries below can run locally.
 
 Brendan's additions follow.
 
@@ -55,5 +55,4 @@ from the Mac, so start with `psql`. Collections served by CongoDB (listed in
 `data-sys/congodb/collection-settings/src/production-values.ts`) are CRDB
 tables here. Find the table and columns in
 `data-sys/congodb/schema/src/schema-registry.ts`, and match a BYTES `team` or
-`mongo_oid` with `decode('<24 hex>', 'hex')`. When a manage script needs Bazel,
-run it in Cloud and export its exact SQL and parameters for the local check.
+`mongo_oid` with `decode('<24 hex>', 'hex')`.

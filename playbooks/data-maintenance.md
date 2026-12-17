@@ -11,11 +11,13 @@ product development and ship separately.
    guidance that applies. Give a short plan in chat or the task record: target
    environment, selection rule, exclusions, intended effects and verification.
    No architecture approval or walkthrough comes before coding.
-2. **Edit locally and check in Cloud.** Write the script in the selected local
-   checkout. Run Bazel, types, lint, generation and tests in Cloud at the depth
-   in [validation and data](references/validation-and-data.md). A script does
-   not need a full app stack or Dev Store by default, and existing read-only
-   tools may cover data inspection without a coding VM.
+2. **Run manage scripts and backfills locally.** Use Brendan's Mac for the
+   entire run, including Bazel builds, type checks, lint, generation, tests,
+   dry runs, authorized writes and verification. The Mac has Waypoint access.
+   Keep the work local without a Cloud Buddy push or a one-time exception.
+   If local access fails, diagnose it here. See
+   [validation and data](references/validation-and-data.md) for proof depth
+   and connection details.
 3. **Prove the real risk.** Run the touched package's build, type and lint
    checks, then exercise the selection and exclusions read-only against the
    intended data. Prefer existing checks and small scratch probes. Add a

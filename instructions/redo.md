@@ -3,14 +3,16 @@
 Route each task with the rulebook (`~/.agents/AGENTS.md`) and its playbooks in
 `~/.agents/playbooks/`. These rules apply in every Redo checkout.
 
-## Cloud execution
+## Execution
 
-- All Bazel commands, builds, type checks, lint, generation, dependency
-  installation and application tests run in Cloud, quick checks and manage
-  scripts included. Use the repository's `cloud-buddy` skill as the local
-  executor and reuse its VM. Never fall back to local builds or `/validate`'s
-  local Bazel launcher. Docs, skills and config that need only static checks
-  stay local.
+- Manage scripts and backfills always run on Brendan's Mac with Waypoint
+  access. Follow `~/.agents/playbooks/data-maintenance.md` for local checks
+  and execution.
+- For other work, run all Bazel commands, builds, type checks, lint, generation,
+  dependency installation and application tests in Cloud, including quick
+  checks. Use the repository's `cloud-buddy` skill and reuse its VM. Never
+  fall back to local builds or `/validate`'s local Bazel launcher for Cloud
+  work. Docs, skills and config that need only static checks stay local.
 - Local, bounded, read-only Waypoint queries through `psql` can supply
   database evidence; the commands are in
   `~/.agents/playbooks/references/validation-and-data.md`. PGMask access alone
