@@ -137,3 +137,11 @@ included. State the choice in a few words, then read its playbook.
 - For anything on `agents.redo.builders`, load the `redo-agents-api` skill and
   use its HTTP API before the browser. A missing MCP connector does not mean
   the API is unavailable.
+- Check Redo MRs in batches: one
+  `glab api "projects/86134161/merge_requests?iids[]=<a>&iids[]=<b>&scope=all&state=all"`
+  call for state, draft, conflicts and `detailed_merge_status`, and
+  `merge_requests/<iid>/pipelines?per_page=1` for CI. A single-MR read
+  (`glab mr view`, `merge_requests/<iid>`, GraphQL `mergeable`) makes GitLab
+  re-run its expensive merge check, so a loop, script or agent never repeats
+  one. Recheck MRs every 5 to 10 minutes at most, or wait on the pipeline or
+  the Factory bridge instead.

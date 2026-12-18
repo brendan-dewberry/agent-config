@@ -14,9 +14,12 @@ this message alone. Keep the turn read-only.
 - Collect your own work, delegates' handbacks and events since his last
   message, then check the current state of each MR, pipeline, agent and run
   yourself. A handback's summary is not evidence.
-- Before calling a Redo MR ready, green or waiting on him, read it in GitLab:
-  `glab api projects/86134161/merge_requests/<iid>` for its draft state, head
-  pipeline and `detailed_merge_status`, plus `/discussions` and `/approvals`.
+- Before calling a Redo MR ready, green or waiting on him, read it in GitLab
+  with the list endpoint, every MR of the catch-up in one call:
+  `glab api "projects/86134161/merge_requests?iids[]=<a>&iids[]=<b>&scope=all&state=all"`
+  for draft state, `has_conflicts` and `detailed_merge_status`. Then read
+  `merge_requests/<iid>/pipelines?per_page=1` for its pipeline, plus
+  `/discussions` and `/approvals`.
   Every unresolved thread blocks the merge, bot suggestions included.
   `detailed_merge_status` names only the first blocker, so read
   `has_conflicts` too.

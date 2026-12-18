@@ -345,10 +345,34 @@ def glab(path, method="GET", fields=None):
         raise GitLabError(f"{path}: not JSON") from error
 
 
-def mr_snapshot(iid):
-    """The fields of a merge request whose change a watching thread hears about."""
-    base = f"projects/{GITLAB_PROJECT}/merge_requests/{iid}"
-    mr = glab(base)
+def list_mrs(iids):
+    """Read many merge requests in one call each 100. Never read a single MR (GET merge_requests/:iid):
+    each such read makes GitLab re-run its merge check, and per-person pollers doing that overloaded
+    the monorepo in December 2026. The list endpoint starts no check."""
+    found = {}
+    for start in range(0, len(iids), 100):
+        query = "&".join(f"iids[]={iid}" for iid in iids[start:start + 100])
+        for mr in glab(f"projects/{GITLAB_PROJECT}/merge_requests?{query}&scope=all&state=all&per_page=100"):
+            found[str(mr["iid"])] = mr
+    return found
+
+
+def mr_snapshot(mr, old):
+    """The fields of a merge request whose change a watching thread hears about. Approvals and
+    discussions are re-read only when the MR's updated_at moved; the pipeline list read is cheap."""
+    old = old or {}
+    base = f"projects/{GITLAB_PROJECT}/merge_requests/{mr['iid']}"
+    snapshot = {"title": mr.get("title"), "sha": mr.get("sha"), "state": mr.get("state"),
+                "updatedAt": mr.get("updated_at"), "pipelineId": old.get("pipelineId"),
+                "pipeline": old.get("pipeline"), "approvals": old.get("approvals", 0),
+                "unresolved": old.get("unresolved", 0)}
+    if snapshot["state"] != "opened":
+        return snapshot
+    # The newest pipeline, the parent one: merged-results pipelines run on a merge commit, so their sha is not the head's.
+    pipeline = (glab(f"{base}/pipelines?per_page=1") or [{}])[0]
+    snapshot.update(pipelineId=pipeline.get("id"), pipeline=pipeline.get("status"))
+    if old.get("updatedAt") == snapshot["updatedAt"]:
+        return snapshot
     approvals = glab(base + "/approvals")
     unresolved, page = 0, 1
     while True:
@@ -358,11 +382,8 @@ def mr_snapshot(iid):
         if len(discussions) < 100:
             break
         page += 1
-    # The parent pipeline: merged-results pipelines run on a merge commit, so their sha is not the head's.
-    pipeline = mr.get("head_pipeline") or {}
-    return {"title": mr.get("title"), "sha": mr.get("sha"), "state": mr.get("state"),
-            "pipelineId": pipeline.get("id"), "pipeline": pipeline.get("status"),
-            "approvals": len(approvals.get("approved_by") or []), "unresolved": unresolved}
+    snapshot.update(approvals=len(approvals.get("approved_by") or []), unresolved=unresolved)
+    return snapshot
 
 
 def mr_changes(old, new):
@@ -398,9 +419,19 @@ def check_mrs(state):
     """Tell each watching thread what changed on its merge requests since the last check."""
     watched = factory.load_routes().get("mrs", {})
     snapshots = {}
+    try:
+        listed = list_mrs(list(watched)) if watched else {}
+    except GitLabError as error:
+        log(f"MR list: {error}")
+        return
+    with lock:
+        seen_before = dict(state.get("mrs", {}))
     for iid in watched:
+        if iid not in listed:
+            log(f"MR !{iid}: not in the MR list")
+            continue
         try:
-            snapshots[iid] = mr_snapshot(iid)
+            snapshots[iid] = mr_snapshot(listed[iid], seen_before.get(iid))
         except GitLabError as error:
             log(f"MR !{iid}: {error}")
     events, new_heads = [], []
