@@ -10,23 +10,12 @@ if ! pgrep -f "t3 serve" > /dev/null; then
     setsid nohup t3 serve "$HOME/project" > "$HOME/t3-serve.log" 2>&1 < /dev/null &
 fi
 
-# Long-lived loops start with a clean environment. When an agent runs this
-# script, its harness marks every process it starts (CLAUDE_PID, session ids)
-# and kills them when its CLI process exits, even after setsid. Starting
-# from env -i drops those markers, so the loops outlive the agent's turn.
-# Each call runs in a background subshell, so exec keeps that subshell (and
-# the markers it carries) from waiting around as the parent.
-detach() {
-  exec env -i HOME="$HOME" PATH="$PATH" USER="${USER:-coder}" LANG="${LANG:-C.UTF-8}" \
-    setsid nohup "$@"
-}
-
 # Pull agent-config every 10 minutes and relink, so a pushed rule, playbook or
 # skill reaches this workspace. The loop runs from this string, not a file, so
 # a pull that changes this script cannot change the running loop. The leading
 # no-op names the process for pgrep.
 if ! pgrep -f "agent-config [s]ync loop" > /dev/null; then
-  detach sh -c ': agent-config sync loop
+  setsid nohup sh -c ': agent-config sync loop
     repo="$HOME/Repo/agent-config"
     state="$HOME/.local/state/agent-config-sync"
     mkdir -p "$(dirname "$state")"
@@ -69,32 +58,8 @@ old=$(sudo ss -ltnpH "sport = :443" | sed -n 's/.*pid=\([0-9]*\).*/\1/p' | head 
 sudo setsid nohup socat TCP-LISTEN:443,bind=127.0.0.1,fork,reuseaddr \
   EXEC:"$HOME/bin/agents-nc" > /tmp/agents-forward.log 2>&1 < /dev/null &
 
-# Send RMR Factory events to the T3 threads that own their runs
-# (skills/rmr-factory). It starts once the Factory state is on this workspace.
-if [ -f "$HOME/Documents/rmr-factory/routes.json" ] &&
-  ! pgrep -f "rmr-factory/scripts/[b]ridge.py" > /dev/null; then
-  detach python3 -I "$HOME/.agents/skills/rmr-factory/scripts/bridge.py" \
-    >> "$HOME/rmr-factory-bridge.log" 2>&1 < /dev/null &
-fi
-
-# Restart the bridge when its heartbeat is more than 5 minutes old, which no
-# thread checks on a timer any more. The bridge then tells every thread that
-# owns a run or watches an MR. Like the sync loop, it runs from this string,
-# which must not contain the bridge's path: pgrep and pkill match on it.
-if ! pgrep -f "rmr-factory [w]atchdog loop" > /dev/null; then
-  detach sh -c ': rmr-factory watchdog loop
-    beat="$HOME/.local/state/rmr-factory-bridge"
-    scripts="$HOME/.agents/skills/rmr-factory/scripts"
-    while sleep 300; do
-      [ -f "$HOME/Documents/rmr-factory/routes.json" ] || continue
-      age=$(( $(date +%s) - $(stat -c %Y "$beat" 2> /dev/null || echo 0) ))
-      [ "$age" -gt 300 ] || continue
-      pkill -f "rmr-factory/scripts/[b]ridge.py"
-      sleep 5
-      RMR_BRIDGE_RESTART_REASON="heartbeat ${age}s old" setsid nohup python3 -I \
-        "$scripts/bridge.py" >> "$HOME/rmr-factory-bridge.log" 2>&1 < /dev/null &
-    done' > /dev/null 2>&1 < /dev/null &
-fi
+# Start the RMR Factory bridge and its watchdog (skills/rmr-factory).
+"$(dirname -- "$(readlink -f -- "$0")")/factory-loops.sh"
 
 tries=0
 until t3 connect status 2>&1 | grep -q "can reach this machine" || [ "$tries" -ge 10 ]; do

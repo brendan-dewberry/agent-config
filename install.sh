@@ -152,4 +152,11 @@ for i in "${!sources[@]}"; do
 done
 
 if [[ -n "$backup_dir" ]]; then printf 'Backups saved in: %s\n' "$backup_dir"; fi
+
+# The agent-config sync loop runs this every 10 minutes from boot, so the
+# Factory loops it starts outlive the agent turns that would otherwise start
+# them (see tools/coder/factory-loops.sh).
+if [[ "${CODER:-}" == true && "$target_dir" == "$HOME" ]]; then
+  "$repo_dir/tools/coder/factory-loops.sh" || true
+fi
 printf 'Installation complete. Start a new agent chat to load the instructions.\n'

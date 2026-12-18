@@ -171,7 +171,11 @@ change, copy the state directory and run
 `RMR_FACTORY_STATE_DIR=<copy> python3 -I scripts/bridge.py --dry-run --cycles 1`.
 The bridge restarts itself when its source changes, logs to
 `~/rmr-factory-bridge.log` and writes a heartbeat each minute to
-`~/.local/state/rmr-factory-bridge`. A watchdog loop that `~/startup.sh`
-starts restarts the bridge when the heartbeat is more than 5 minutes old and
-sends `bridge_restarted`. If you find the heartbeat stale anyway, run
-`bash ~/startup.sh`, which starts both again.
+`~/.local/state/rmr-factory-bridge`. A watchdog loop restarts the bridge
+when the heartbeat is more than 5 minutes old and sends `bridge_restarted`.
+`tools/coder/factory-loops.sh` starts both, from `~/startup.sh` at workspace
+start and from the agent-config sync every 10 minutes. A process you start
+from a tool call dies when your turn ends, so a stale heartbeat comes back
+within 10 minutes on its own. If both loops stay down past that, read the tail
+of `~/rmr-factory-bridge.log` for a "stopped by" line and check the sync loop
+(`pgrep -af "agent-config [s]ync loop"`) instead of restarting from your turn.
