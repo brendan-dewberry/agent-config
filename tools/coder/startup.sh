@@ -10,12 +10,23 @@ if ! pgrep -f "t3 serve" > /dev/null; then
     setsid nohup t3 serve "$HOME/project" > "$HOME/t3-serve.log" 2>&1 < /dev/null &
 fi
 
+# Long-lived loops start with a clean environment. When an agent runs this
+# script, its harness marks every process it starts (CLAUDE_PID, session ids)
+# and kills them when its CLI process exits, even after setsid. Starting
+# from env -i drops those markers, so the loops outlive the agent's turn.
+# Each call runs in a background subshell, so exec keeps that subshell (and
+# the markers it carries) from waiting around as the parent.
+detach() {
+  exec env -i HOME="$HOME" PATH="$PATH" USER="${USER:-coder}" LANG="${LANG:-C.UTF-8}" \
+    setsid nohup "$@"
+}
+
 # Pull agent-config every 10 minutes and relink, so a pushed rule, playbook or
 # skill reaches this workspace. The loop runs from this string, not a file, so
 # a pull that changes this script cannot change the running loop. The leading
 # no-op names the process for pgrep.
 if ! pgrep -f "agent-config [s]ync loop" > /dev/null; then
-  setsid nohup sh -c ': agent-config sync loop
+  detach sh -c ': agent-config sync loop
     repo="$HOME/Repo/agent-config"
     state="$HOME/.local/state/agent-config-sync"
     mkdir -p "$(dirname "$state")"
@@ -62,7 +73,7 @@ sudo setsid nohup socat TCP-LISTEN:443,bind=127.0.0.1,fork,reuseaddr \
 # (skills/rmr-factory). It starts once the Factory state is on this workspace.
 if [ -f "$HOME/Documents/rmr-factory/routes.json" ] &&
   ! pgrep -f "rmr-factory/scripts/[b]ridge.py" > /dev/null; then
-  setsid nohup python3 -I "$HOME/.agents/skills/rmr-factory/scripts/bridge.py" \
+  detach python3 -I "$HOME/.agents/skills/rmr-factory/scripts/bridge.py" \
     >> "$HOME/rmr-factory-bridge.log" 2>&1 < /dev/null &
 fi
 
@@ -71,7 +82,7 @@ fi
 # owns a run or watches an MR. Like the sync loop, it runs from this string,
 # which must not contain the bridge's path: pgrep and pkill match on it.
 if ! pgrep -f "rmr-factory [w]atchdog loop" > /dev/null; then
-  setsid nohup sh -c ': rmr-factory watchdog loop
+  detach sh -c ': rmr-factory watchdog loop
     beat="$HOME/.local/state/rmr-factory-bridge"
     scripts="$HOME/.agents/skills/rmr-factory/scripts"
     while sleep 300; do
