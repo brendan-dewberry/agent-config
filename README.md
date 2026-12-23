@@ -40,6 +40,7 @@ order, and this repository follows the same order.
 | `writing-for-agents` | Write skills, instructions and playbooks | None |
 | `redo-agents-api` | Inspect and manage Redo Agents over its HTTP API | Redo Agents API key |
 | `launchdarkly` | Read and change Redo flags | AWS production profile or a LaunchDarkly token |
+| `shopify-investigate` | Read a merchant's live Shopify store and compare it with Redo's records | Redo unified MCP signed in to Redo Admin Tools, Waypoint |
 | `datadog-monitors` | Change Datadog monitors through Redo's Terraform | Redo checkout |
 
 Imported skills keep a `SOURCE.md` with the upstream revision and their local
