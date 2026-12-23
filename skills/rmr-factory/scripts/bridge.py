@@ -55,8 +55,8 @@ API_ALERT_SECONDS = 600
 MR_SECONDS = 300
 # A finished member is sent with the Lead's next turn result; without one in this time it is sent alone.
 SETTLE_WAIT_SECONDS = 900
-GITLAB_PROJECT = "86134161"
-LGTM_MR = f"https://lgtm.redo.builders/mr/{GITLAB_PROJECT}/"
+GITLAB_PROJECT = "6"
+LGTM_MR = "https://lgtm.redo.builders/mr/86134161/"
 GLAB = shutil.which("glab") or "/usr/local/bin/glab"
 FINISHED_PIPELINE = {"success", "failed", "canceled", "skipped"}
 DM_TOOLS = {"slack_direct_message"}
@@ -330,7 +330,9 @@ class GitLabError(Exception):
 
 
 def glab(path, method="GET", fields=None):
-    command = [GLAB, "api", path] + (["-X", method] if method != "GET" else [])
+    command = [GLAB, "api", "--hostname", "gitlab.redo.builders", path]
+    if method != "GET":
+        command += ["-X", method]
     for key, value in (fields or {}).items():
         command += ["-f", f"{key}={value}"]
     try:

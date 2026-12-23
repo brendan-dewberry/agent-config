@@ -60,11 +60,18 @@ its heartbeat, log and testing.
    `~/.config/redo-agents/api-key` with mode `600`, without printing it.
 5. Sign T3 in as brendan@redo.com with `t3 connect link --headless`, then
    `t3 project add ~/project --title redo` and `t3 environment name dew-team`.
-6. Sign glab in to gitlab.com with a classic token that has the `api` scope.
-   The workspace has no GitLab SSH key, and the template's `coder` credential
-   helper refuses, so route git through glab:
-   `git config --global --replace-all credential.https://gitlab.com.helper '!glab auth git-credential'`
-   and `git config --global url.https://gitlab.com/.insteadOf git@gitlab.com:`.
+6. Sign in once per workspace with
+   `glab auth login --hostname gitlab.redo.builders --device -g https`.
+   Authorize GitLab CLI through Okta. Coder's external login covers only
+   `gitlab.com`. For the Redo monorepo, use the workspace's Git helper and
+   the new HTTPS remote. Verify that Git and the API can both read it.
+
+   ```sh
+   git config --global --replace-all credential.https://gitlab.redo.builders.helper coder
+   git -C ~/project remote set-url origin https://gitlab.redo.builders/redo/redoapp/product/redo.git
+   git -C ~/project ls-remote origin refs/heads/main
+   glab api --hostname gitlab.redo.builders projects/6 | jq -r .path_with_namespace
+   ```
 7. Sign gh in to github.com with a fine-grained token limited to
    `brendan-dewberry/agent-config`, Contents read and write:
    `gh auth login --with-token`, then `gh auth setup-git`.
