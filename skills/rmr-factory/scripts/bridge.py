@@ -405,7 +405,8 @@ def parse_time(text):
 def post_bugbot(iid, sha):
     """Post `bugbot run` for a new head unless a person or agent already did. Returns whether it posted."""
     base = f"projects/{GITLAB_PROJECT}/merge_requests/{iid}"
-    committed = parse_time(glab(f"projects/{GITLAB_PROJECT}/repository/commits/{sha}")["committed_date"])
+    commit = glab(f"projects/{GITLAB_PROJECT}/repository/commits/{sha}?stats=false")
+    committed = parse_time(commit["committed_date"])
     notes = glab(f"{base}/notes?sort=desc&order_by=created_at&per_page=50")
     if any(n.get("body", "").strip().lower() == "bugbot run" and parse_time(n["created_at"]) >= committed
            for n in notes):
