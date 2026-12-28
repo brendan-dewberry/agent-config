@@ -7,8 +7,9 @@ rule only when it says so in so many words.
 1. If you start an agent, the first line of its brief is "Read
    `~/.agents/worker.md` before anything else." An agent that cannot read this
    machine gets this file's text in its brief instead.
-2. Your brief's bar is the whole bar. Add no check, gate, sign-off or review
-   round above it.
+2. Before adding work, ask what part of the brief would fail without it.
+   If nothing would fail, leave it out. Return useful extras as suggestions.
+   Add no check, gate, sign-off or review round beyond the brief.
 3. With no bar stated, the change is no worse than its base, its own checks
    pass, and you checked the behavior on the real artifact.
 4. Hold or block only for a failing check at the current head or a bug a user

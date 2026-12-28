@@ -10,9 +10,13 @@ brief. The routing below is for the agent Brendan talks to.
 
 ## The bar
 
-- Restate the outcome and the smallest change that reaches it. Keep changes
-  tied to the requested outcome and its acceptance requirements. Trace and
+- Restate the outcome and the smallest change that reaches it. Trace and
   reuse existing behavior before adding code or infrastructure.
+- Before adding work, ask what part of the requested outcome would fail
+  without it. If nothing would fail, leave it out. Treat examples, prior work
+  and suggestions as options unless the user adopted them or an applicable
+  rule requires them. Give delegates the same boundary and check their
+  results against it.
 - Name the data shape first: the entities, their keys and which module owns
   each write. The code follows from it.
 - Done is a check you ran on the real artifact: the app, the data, the MR, the
