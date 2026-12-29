@@ -29,17 +29,23 @@ branch across all hosts. Routine CI waits use no slot.
 4. T3 rejects worktree isolation on a cross-machine delegation. Send
    a shared `delegate_task` to the numbered worker's environment and
    primary project to dispatch the assignment. Authorize the dispatcher
-   to start the local implementation child. Include the provider and model,
-   id, slot, host, config revision, branch, base, evidence, Cloud Buddy
-   topic and authority. The worker cannot read dew-team's disk.
+   to start the local implementation child. Verify the claim is active in
+   `workers status` on dew-team and include that one reservation in the
+   brief. Include the provider and model, config revision, base, evidence,
+   Cloud Buddy topic and authority. Point to the numbered worker exception
+   in [Brendan's Redo rules](../../../instructions/redo.md#numbered-coder-workers).
    Run `workers attach ID TASK` with the returned remote task id.
    Record the task and child links in the project record.
-5. The dispatcher keeps the primary checkout read-only. Check
-   `workers reconcile` for capacity and unexpected worktrees. Use
+5. The dispatcher keeps the primary checkout read-only. Only dew-team
+   can read the reservation database. No reverse T3 link is needed.
+   Check the supplied host and slot against local `workers reconcile`.
+   Return to the coordinator if the claim is missing or closed, the host
+   differs, the slot is taken or a worktree is unexplained. Use
    `delegate_task` locally on that worker with `isolation: "worktree"`,
-   omitting the environment id. Pass the reservation and implementation
-   brief to exactly one child. Only T3 prepares a checkout. Follow T3's
-   completion instructions and return the child's evidence. If dispatch
+   omitting the environment id. Pass the reservation, the numbered worker
+   rules path and the implementation brief to exactly one child. Only T3
+   prepares a checkout. Follow T3's completion instructions and return
+   the child's evidence. If dispatch
    fails at either step, verify whether a tree or task exists before
    release. Never fall back to writing in the shared checkout.
 
@@ -94,3 +100,10 @@ including a Buddy fix, still needs the checkout or can write the branch.
    local work. Reservations never expire by age. Resolve a missing checkout
    against the remote and last handoff. Reassign a repair to one available
    slot only after the earlier writer has stopped. Keep release holds.
+
+If a child stops before `workers bind`, keep its reservation. Match the
+finished child's T3 path and generated branch to the unassigned tree.
+Verify the original SHA, a clean checkout including ignored files and no
+remaining writers. Only for that verified unused checkout, have the
+dispatcher bind the original reservation from its root, then run the
+usual `--unused` cleanup from the primary checkout.
