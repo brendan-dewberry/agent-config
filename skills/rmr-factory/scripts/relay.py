@@ -27,8 +27,6 @@ import argparse
 import json
 import os
 import sys
-from urllib.parse import urlencode
-from uuid import UUID
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -39,17 +37,9 @@ MAX_DEPTH = 5
 
 def factory_run_for(work_id):
     """Walk up from a Work to the Factory run that owns it."""
-    try:
-        current = str(UUID(work_id))
-    except ValueError:
-        sys.exit(f"Invalid Work ID: {work_id}")
+    current = work_id
     for _ in range(MAX_DEPTH):
-        # A Work ID search returns routing metadata without the run's event history.
-        query = urlencode({"q": current, "archived": "include", "limit": 1})
-        items = factory.request("GET", f"/v2/works?{query}")["items"]
-        work = next((item for item in items if item["id"] == current), None)
-        if work is None:
-            sys.exit(f"Work {current} is missing or inaccessible.")
+        work = factory.request("GET", f"/v2/works/{current}")["work"]
         if work.get("agentId") == factory.FACTORY_AGENT_ID:
             return work
         current = work.get("parentWorkId")
