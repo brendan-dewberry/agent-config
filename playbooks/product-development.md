@@ -1,24 +1,22 @@
 # Product development
 
 New or changed app behavior, APIs, UI, schemas or infrastructure, RMR public
-API v3 work included. The work is shaped here with Brendan, then built by RMR
-Lead's team.
+API v3 work included.
 
-## 1. Shape it with Brendan
+## 1. Understand the outcome
 
-Work still being designed stays in this thread until Brendan agrees the design
-and has seen a mock. A deadline does not skip this step.
+When asked to build a settled outcome, choose the implementation and
+proceed. Preserve behavior outside the assignment.
+Bring unresolved product decisions to Brendan with a recommendation.
+Use a mock, walkthrough or the `grilling` skill when it helps him decide.
 
-- Name the data shape first: entities, keys and which module owns each write.
-  In Redo, design the public operation in `redo/public/v3` before any internal
-  RPC (see `AGENTS.local.md`).
-- For UI, show mock variations before building, with minimal text on screen.
-- Settle open decisions with the `grilling` skill. When the change spans more
-  than one owner or flow, draw it with Redo's `architecture-review` skill.
+In Redo, start with the data owner and the public API. Follow the
+repository's design and review requirements.
 
-Done when Brendan has agreed the design and seen the mock.
+## 2. Choose the owner
 
-## 2. Hand it to RMR Lead
+For work begun or assigned locally, follow [Keep it local](#keep-it-local).
+Otherwise hand it to RMR Lead.
 
 RMR Lead is the Redo agent `rmr-factory`. It hands work to its members, such as
 RMR Engineer for product changes and Porter for public API migration work.
@@ -26,7 +24,7 @@ Load the `rmr-factory` skill and start the run with its `relay.py start`.
 
 The brief carries the outcome, the acceptance requirements, the evidence
 already gathered and the decisions Brendan made: approvals, environment, Dev
-Store, the agreed mock. When an investigation in this thread found the bug, put
+Store and any agreed mock. When an investigation here found the bug, put
 its findings in the brief. The members' own instructions on Redo Agents set the
 architecture, proof, approval and merge rules, so the brief does not restate
 them.

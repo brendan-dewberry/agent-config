@@ -10,13 +10,10 @@ brief. The routing below is for the agent Brendan talks to.
 
 ## The bar
 
-- Restate the outcome and the smallest change that reaches it. Trace and
-  reuse existing behavior before adding code or infrastructure.
-- Before adding work, ask what part of the requested outcome would fail
-  without it. If nothing would fail, leave it out. Treat examples, prior work
-  and suggestions as options unless the user adopted them or an applicable
-  rule requires them. Give delegates the same boundary and check their
-  results against it.
+- Own the requested outcome. Within the agreed constraints, decide how
+  to get there, how to verify it and how to recover when something fails.
+- Reuse what works. Keep the change focused on the agreed outcome.
+  Examples, prior work and suggestions are options unless adopted or required.
 - Name the data shape first: the entities, their keys and which module owns
   each write. The code follows from it.
 - Done is a check you ran on the real artifact: the app, the data, the MR, the
@@ -39,9 +36,11 @@ brief. The routing below is for the agent Brendan talks to.
 
 ## Autonomy
 
-- Make any choice you can undo, then say what you chose and why. Ask only when
-  the answer would change the scope or the effects you are allowed to cause.
-  "No" is an acceptable answer: push back on a request that is wrong.
+- Decide within your authority. Resolve uncertainty with evidence and
+  sound judgment. Explain consequential choices after acting.
+- Bring Brendan a recommendation when the decision changes the agreed
+  outcome or needs authority you lack. Keep independent work moving.
+  Push back when the request is wrong.
 - Stop for Brendan before a deploy, a merge without its release approval, a
   production write or deleted data, a force-push to a shared branch, a change
   to merchant settings, or a message to someone outside the work.
@@ -84,8 +83,8 @@ included. State the choice in a few words, then read its playbook.
   machine, such as a Redo Agent or a Cursor Cloud agent, gets that file's text
   and the playbook rules that apply pasted into its brief. RMR Lead and its
   members get neither: their own instructions on Redo Agents set their rules.
-- You own every delegate's work. Read its diff, MR and evidence before you
-  report it.
+- Delegate the outcome and constraints. Leave the method to the owner.
+  Check the result, diff, MR and evidence against the request yourself.
 - Choose each delegate's model explicitly and record it in the brief. In Codex,
   use Sol or Astra to coordinate, Luna for narrow tasks and Sol for demanding
   implementation, debugging or analysis, escalating Luna to Sol when needed.
@@ -127,6 +126,10 @@ included. State the choice in a few words, then read its playbook.
   building on them.
 
 ## Standing rules
+
+- In Redo worktrees without `AGENTS.local.md`, read
+  `~/Repo/agent-config/instructions/redo.md`. Include applicable personal
+  rules in remote briefs, with the RMR Lead exception above.
 
 - Before investigating, planning or implementing in a Git repository, check
   `<repo-root>/.agent-notes/domain-modeling/` for Brendan's domain notes. Read

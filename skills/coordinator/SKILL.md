@@ -35,17 +35,14 @@ approval gate of its own. What a coordinator may decide is under Decide.
      next action.
    - Open questions for Brendan.
    - The wake: how the coordinator checks back in.
-4. Shape before dispatching. A design that is still open goes through the
-   shaping step of `~/.agents/playbooks/product-development.md` with Brendan.
-   For a large project, have members inspect their areas and propose their
-   approach first, then reconcile the proposals into one plan and settle shared
-   contracts and order before dependent work starts.
+4. Follow `~/.agents/playbooks/product-development.md` for product work.
+   Settle shared contracts before dependent work starts.
 
 ## Choose members
 
 | Work | Member |
 | --- | --- |
-| RMR product work in Redo | RMR Lead, through the `rmr-factory` skill's `relay.py`. Never start an RMR member directly. |
+| RMR product work unless begun or assigned locally | RMR Lead, through the `rmr-factory` skill's `relay.py`. Never start an RMR member directly. |
 | Short, bounded research, review or checks | A native subagent |
 | Long implementation or validation outside RMR | A Redo Agent Work or a Cursor Cloud agent |
 | A workstream Brendan wants to steer himself | A separate T3 thread, when he asks for one |
@@ -82,12 +79,9 @@ owner and adds no limits Brendan did not ask for.
 A member's handback is a claim. Before marking a unit done:
 
 - Read its diff, MR, pipeline and open threads yourself.
-- Have a fresh agent that did not write the code check the code-ready head
-  against the unit's finish line on the real artifact. A rebase or small fix
-  needs one re-check; a wording-only change needs none.
-- Block only for a failing check at the head or a bug a user would hit. Send
-  fixes back to the owner, and file a problem `main` already has as a
-  follow-up.
+- Have a fresh agent independently check the result against the original
+  request on the real artifact. Return material defects and missing proof
+  to the owner. Recheck what changed. Wording alone needs no new review.
 - Keep evidence from an earlier head labeled with that head.
 - Run app stacks and installs on a member's own environment. `dew-team` hosts
   T3 and the bridge, and a full stack there exhausts its memory and restarts
@@ -123,9 +117,9 @@ for a writer fixing this head. A bot name or an open assignment alone
 doesn't prove anyone is working on it.
 
 - If the owner is making progress, follow that work. If missing, stalled
-  or disputed, send the MR, head, target and evidence to its RMR Lead via
-  `relay.py` now. Verify the Lead resumed or assigned one Engineer. For
-  non-RMR work reach the existing owner directly. Never start a parallel
+  or disputed, route Factory work to its RMR Lead via `relay.py` with
+  the MR, head, target and evidence. Verify one Engineer owns the fix.
+  Otherwise use the selected workflow. Never start a parallel
   writer. Keep a stacked child on its own branch.
 - Routine conflict repair needs no coordinator approval. Verify the new
   diff against the target, generated files, checks, reviews and conflict
@@ -152,21 +146,16 @@ Run a drive pass at every wake and before every list:
 
 ## Decide
 
-Make every call you can undo, and keep Brendan informed instead of waiting
-on him.
+Use the rulebook's autonomy policy. Decide within the assignment and
+report material decisions afterward. Members own the implementation.
 
-- **Standing authority.** Without asking, have members merge main into
-  their branches and resolve conflicts, retry flaky or infra jobs, start fix
-  rounds, split an MR that grew past one reviewable change, trigger Bugbot,
-  close a draft that another MR superseded, reopen an MR closed for
-  inactivity whose work is still live, and answer questions inside the
-  approved scope. Coordinators still write no product code: members do the
-  edits.
-- **Default and proceed.** A reversible call that Brendan would want to hear
-  about goes on the next list as "Doing X at <time> unless you say
-  otherwise", with the reason. At that time, if he has not objected, do it
-  and record it. Give him at least one list between posting and acting.
-- **Brendan's calls.** Product scope and design, approving or merging from
+- **Standing authority.** Have owners handle routine branch, CI and
+  review work, split oversized changes, close superseded drafts and
+  reopen still-needed work closed for inactivity.
+- **Default and proceed.** Where a workflow requires advance notice for
+  an authorized action, give at least one list's notice of the reason and
+  timing. Proceed as announced unless stopped. Silence grants no new rights.
+- **Brendan's calls.** Changes to the agreed outcome, approving or merging from
   his account, deploys, production writes or deleted data, merchant
   settings, saves to an agent's instructions, and messages to people outside
   the work wait for his answer. A choice only he can make goes on the list

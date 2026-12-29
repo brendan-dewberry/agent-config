@@ -27,11 +27,10 @@ the list, try:
   answer to the run, and tell the run to ask on the run next time.
 
 These stay Brendan's, so they go on the list: approving or merging with his
-account, product scope or design (new product work needs his agreed design
-and a mock first), deploys, production writes or deleted data, merchant
-settings, saves to an agent's instructions (a save publishes), editing his
-tickets, and any message to someone outside the work. Closing or reopening an
-MR is a default-and-proceed call.
+account, changes to the agreed outcome, deploys, production writes or
+deleted data, merchant settings, saves to an agent's instructions (a save
+publishes), editing his tickets, and any message to someone outside the work.
+Closing or reopening an MR is a default-and-proceed call.
 
 ## Sweep for stalls
 
