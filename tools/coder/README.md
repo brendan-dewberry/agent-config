@@ -66,9 +66,19 @@ signing in to a model provider on the worker are separate steps.
    provider sessions and checkout. Leave Factory routes and project
    records on the coordinator. Check that the personal rules sync from
    GitHub and that the machine can reach the Redo Agents API over Tailscale.
-3. Verify the worker's subscription sign-in. For Codex, check
-   `codex login status` on the worker. If needed, use the interactive
-   `codex login --device-auth` there. Keep codes in the sign-in flow.
+3. Include both subscription sign-ins in each Mac launcher. Check each
+   provider on the worker over interactive SSH, skip completed sign-ins
+   and verify again after login. Keep authorization links and codes in
+   the terminal and browser.
+
+   | Provider | Signed in on the worker | Command on the worker |
+   | --- | --- | --- |
+   | Codex | `codex login status` reports ChatGPT | `codex login --device-auth` |
+   | Claude Code | `claude auth status --json` reports `loggedIn: true` and `authMethod: claude.ai` | `claude auth login --claudeai` |
+
+   On the Mac, `~/.local/state/dew-01/sign-in.command --claude-only`
+   completes just the Claude step for `dew-01`.
+
 4. On the worker, run [check-worker.sh](check-worker.sh) with its name and
    the expected full agent-config commit. From the Mac, for example:
 
@@ -77,9 +87,8 @@ signing in to a model provider on the worker are separate steps.
    ssh coder.dew-01 "~/Repo/agent-config/tools/coder/check-worker.sh dew-01 $sha"
    ```
 
-   Exit 1 flags missing access or a configuration mismatch. Review disk,
-   checkout and local commits separately. A Cloud Buddy access check does
-   not run a validation round.
+   Review each result, including disk space, checkout and local commits.
+   A Cloud Buddy access check does not run a validation round.
 5. From `dew-team`, use `t3_environment_link` for a missing worker. Verify
    the link and `redo` project before [assigning work](../../skills/coordinator/references/coder-workers.md).
    Confirm a real task runs there and hands back evidence.
@@ -94,8 +103,8 @@ signing in to a model provider on the worker are separate steps.
 4. For Cloud Buddy, use the existing Redo Agents key on the worker. If
    absent, install the key from Brendan's Mac over SSH in
    `~/.config/redo-agents/api-key` with mode `600` on his own private
-   workspace. Keep it out of logs and briefs. Sign in to T3, GitLab,
-   Codex and Tailscale separately on each worker.
+   workspace. Keep it out of logs and briefs. Give each worker its own
+   T3, GitLab, Tailscale and subscription sessions.
 5. Reuse the existing T3 identity. For a new machine use
    `t3 connect --for brendan@redo.com` and approve the matching machine in
    T3 Connect. Register the checkout once with `t3 project add ~/project --title redo`.

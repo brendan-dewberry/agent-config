@@ -14,7 +14,8 @@ across all hosts. Two branches being edited at once need two workers.
    pressure, find the project by checkout path and inspect its threads,
    including delegates. Prefer a reachable, idle worker. For a stopped,
    missing or signed-out worker, follow the [setup guide](../../../tools/coder/README.md#implementation-workers).
-   A T3 link alone proves neither subscription access nor Git access.
+   Verify the assigned provider on that worker. Codex and Claude Code
+   sign in independently. A missing sign-in blocks only that provider.
 3. Reserve the worker on `dew-team` before dispatch. Under
    `~/Documents/coordinators/coder-workers`, use `mkdir` on the worker name
    without `-p` and write the project record path, branch and owner inside.

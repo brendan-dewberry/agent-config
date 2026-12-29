@@ -32,6 +32,11 @@ check_subscription() {
   timeout 10 codex login status 2>&1 | grep '^Logged in using ChatGPT'
 }
 
+check_claude_subscription() {
+  timeout 10 claude auth status --json |
+    jq -e '.loggedIn == true and .authMethod == "claude.ai"'
+}
+
 config="$HOME/Repo/agent-config"
 revision=$(git -C "$config" rev-parse HEAD)
 cd "$HOME/project"
@@ -48,6 +53,12 @@ check 'personal Redo rules' test AGENTS.local.md -ef "$config/instructions/redo.
 check 'T3 name' test "$(timeout 10 t3 environment name 2>/dev/null || true)" = "$1"
 check 'T3 Connect' check_connect
 check 'Codex subscription' check_subscription
+if command -v claude >/dev/null 2>&1; then
+  check 'Claude subscription' check_claude_subscription
+else
+  echo 'check Claude CLI (missing)'
+  failed=1
+fi
 check 'GitLab API' timeout 20 glab api --hostname gitlab.redo.builders projects/6 --silent
 if origin=$(git remote get-url origin) && [[ ${origin%.git} == https://gitlab.redo.builders/redo/redoapp/product/redo ]]; then
   check 'GitLab main' timeout 25 git ls-remote --exit-code origin refs/heads/main
