@@ -1,8 +1,7 @@
 # Coder workspace
 
-`startup.sh` brings the Coder workspace `dew-team` back after it starts: the T3
-server, the agent-config sync, the Redo Agents tailnet forwarder and the RMR
-Factory bridge.
+`startup.sh` starts T3, the agent-config sync and the Redo Agents tailnet
+forwarder. Only `dew-team` runs the RMR Factory bridge and its watchdog.
 
 The `dev-workspace-monorepo` template runs `~/startup.sh` in the background on
 every start and writes its output to `~/startup.log`. On a Coder workspace,
@@ -16,7 +15,7 @@ ssh coder.dew-team 'bash ~/startup.sh'
 ## agent-config sync
 
 Every 10 minutes the workspace pulls this repository, fast-forward only, and
-reruns `install.sh`. A pushed change reaches `dew-team` within 10 minutes. A
+reruns `install.sh`. Check the revision on each running workspace. A
 new chat loads the new rulebook, and a running chat gets a changed playbook or
 skill the next time it reads that file.
 
@@ -30,7 +29,7 @@ skill the next time it reads that file.
 
 ## Waypoint
 
-Run `waypoint-query 'SELECT 1'` on Coder. Startup runs the same check and
+Run `waypoint-query 'SELECT 1'` on Coder. Startup on `dew-team` runs this check and
 logs the result in `~/startup.log`. A failure leaves the other services up.
 Each call connects through a private Unix socket and the workspace's
 Tailscale client. It sets the session to read-only with a 20-second statement
@@ -49,17 +48,58 @@ threads on this workspace that own their runs. `startup.sh` starts it once
 `~/Documents/rmr-factory/routes.json` exists. The `rmr-factory` skill covers
 its heartbeat, log and testing.
 
-## Set up a new workspace
+## Implementation workers
+
+Brendan uses T3 on `dew-team`. Its server delegates directly to the worker's
+T3 server. Only `dew-team` needs the worker in its linked environments.
+Approving a machine in T3 Connect, linking it from the coordinator and
+signing in to a model provider on the worker are separate steps.
+
+1. From the Mac, follow Redo's `coder-workspace` skill for budget, SSH and
+   idle stop. Reuse the named workspace. For the approved pool keep `dew-01`
+   medium. Create `dew-02` through `dew-05` as small when expanding, with
+   128 GiB home disks, Tailscale enabled, service ports off and shallow
+   clones. Verify the active template accepts those settings. Keep the
+   two-hour idle stop and SSH's `--disable-autostart`. Stopped disks still
+   incur charges.
+2. Follow the shared setup below. Each worker has its own T3 identity,
+   provider sessions and checkout. Leave Factory routes and project
+   records on the coordinator. Check that the personal rules sync from
+   GitHub and that the machine can reach the Redo Agents API over Tailscale.
+3. Verify the worker's subscription sign-in. For Codex, check
+   `codex login status` on the worker. If needed, use the interactive
+   `codex login --device-auth` there. Keep codes in the sign-in flow.
+4. On the worker, run [check-worker.sh](check-worker.sh) with its name and
+   the expected full agent-config commit. From the Mac, for example:
+
+   ```sh
+   sha=$(git -C ~/Repo/agent-config rev-parse HEAD)
+   ssh coder.dew-01 "~/Repo/agent-config/tools/coder/check-worker.sh dew-01 $sha"
+   ```
+
+   Exit 1 flags missing access or a configuration mismatch. Review disk,
+   checkout and local commits separately. A Cloud Buddy access check does
+   not run a validation round.
+5. From `dew-team`, use `t3_environment_link` for a missing worker. Verify
+   the link and `redo` project before [assigning work](../../skills/coordinator/references/coder-workers.md).
+   Confirm a real task runs there and hands back evidence.
+
+## Shared setup
 
 1. Clone this repository to `~/Repo/agent-config`.
 2. Link the Redo checkout where `install.sh` looks for it:
    `ln -s ~/project ~/Repo/redo`.
 3. Run `~/Repo/agent-config/install.sh`. On Coder it also links
    `~/startup.sh` and `~/.local/bin/waypoint-query`.
-4. Copy the Redo Agents API key from the Mac to
-   `~/.config/redo-agents/api-key` with mode `600`, without printing it.
-5. Sign T3 in as brendan@redo.com with `t3 connect link --headless`, then
-   `t3 project add ~/project --title redo` and `t3 environment name dew-team`.
+4. For Cloud Buddy, use the existing Redo Agents key on the worker. If
+   absent, install the key from Brendan's Mac over SSH in
+   `~/.config/redo-agents/api-key` with mode `600` on his own private
+   workspace. Keep it out of logs and briefs. Sign in to T3, GitLab,
+   Codex and Tailscale separately on each worker.
+5. Reuse the existing T3 identity. For a new machine use
+   `t3 connect --for brendan@redo.com` and approve the matching machine in
+   T3 Connect. Register the checkout once with `t3 project add ~/project --title redo`.
+   Set the name with `t3 environment name "$CODER_WORKSPACE_NAME"`.
 6. Sign in once per workspace with
    `glab auth login --hostname gitlab.redo.builders --device -g https`.
    Authorize GitLab CLI through Okta. Coder's external login covers only
@@ -72,7 +112,9 @@ its heartbeat, log and testing.
    git -C ~/project ls-remote origin refs/heads/main
    glab api --hostname gitlab.redo.builders projects/6 | jq -r .path_with_namespace
    ```
-7. Sign gh in to github.com with a fine-grained token limited to
-   `brendan-dewberry/agent-config`, Contents read and write:
+7. Use a GitHub credential limited to `brendan-dewberry/agent-config`.
+   Sync needs Contents read. Grant write only on hosts that publish changes.
+   For a new login use
    `gh auth login --with-token`, then `gh auth setup-git`.
-8. Run `bash ~/startup.sh`.
+8. Run `bash ~/startup.sh` on first setup once Tailscale is connected.
+   Verify startup and the sync revision on the next normal workspace start.

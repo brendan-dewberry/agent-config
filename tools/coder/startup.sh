@@ -58,8 +58,10 @@ old=$(sudo ss -ltnpH "sport = :443" | sed -n 's/.*pid=\([0-9]*\).*/\1/p' | head 
 sudo setsid nohup socat TCP-LISTEN:443,bind=127.0.0.1,fork,reuseaddr \
   EXEC:"$HOME/bin/agents-nc" > /tmp/agents-forward.log 2>&1 < /dev/null &
 
-# Start the RMR Factory bridge and its watchdog (skills/rmr-factory).
-"$(dirname -- "$(readlink -f -- "$0")")/factory-loops.sh"
+# Only the coordinator hosts the Factory bridge and watchdog.
+if [ "${CODER_WORKSPACE_NAME:-}" = dew-team ]; then
+  "$(dirname -- "$(readlink -f -- "$0")")/factory-loops.sh"
+fi
 
 tries=0
 until t3 connect status 2>&1 | grep -q "can reach this machine" || [ "$tries" -ge 10 ]; do
@@ -70,6 +72,7 @@ t3 connect status 2>&1 | grep -E "reach|Tunnel" || echo "T3 Connect not ready ye
 code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 https://agents.redo.builders/v2/me)
 echo "agents.redo.builders: HTTP $code (401 without a key means reachable)"
 cat "$HOME/.local/state/agent-config-sync" 2> /dev/null || echo "agent-config: first sync still running"
+[ "${CODER_WORKSPACE_NAME:-}" = dew-team ] || exit 0
 if pgrep -f "rmr-factory/scripts/[b]ridge.py" > /dev/null; then
   echo "rmr-factory bridge: running, log ~/rmr-factory-bridge.log"
 else

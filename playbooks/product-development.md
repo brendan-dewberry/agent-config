@@ -15,8 +15,12 @@ repository's design and review requirements.
 
 ## 2. Choose the owner
 
-For work begun or assigned locally, follow [Keep it local](#keep-it-local).
-Otherwise hand it to RMR Lead.
+Keep the current owner on resumed work. For implementation assigned to the
+Coder pool, or new local implementation coordinated from `dew-team`, use
+[Coder workers](../skills/coordinator/references/coder-workers.md). The
+assigned worker follows [Keep it local](#keep-it-local). Follow that same
+workflow for other work begun or assigned locally. Otherwise hand it to
+RMR Lead.
 
 RMR Lead is the Redo agent `rmr-factory`. It hands work to its members, such as
 RMR Engineer for product changes and Porter for public API migration work.
@@ -43,8 +47,7 @@ Done when RMR Lead has the run and this thread handles its events through the
 
 ## Keep it local
 
-Product work stays in this thread when it continues an established local task
-or when Brendan chooses local implementation. Use the active Redo checkout's
+The assigned implementer owns the checkout. Use the active Redo checkout's
 `.agents/skills/rmr-engineer/SKILL.md`, its `cloud-buddy` skill for every
 build, test and runtime check, and its `architecture-review` skill for the
 plan and the implementation walkthrough. Keep the walkthrough local unless

@@ -5,6 +5,10 @@
 # call dies when that agent's turn process exits, setsid or not, so the sync
 # loop, which runs from boot, is what keeps these loops up. Safe to rerun.
 
+# install.sh runs here and on implementation workers. Only the coordinator
+# owns routes, even when a snapshot contains an old copy of them.
+[ "${CODER_WORKSPACE_NAME:-}" = dew-team ] || exit 0
+
 # Send RMR Factory events to the T3 threads that own their runs
 # (skills/rmr-factory). It starts once the Factory state is on this workspace.
 if [ -f "$HOME/Documents/rmr-factory/routes.json" ] &&

@@ -14,8 +14,10 @@ rule only when it says so in so many words.
 4. Hand back before a deploy, a merge without release approval, a production
    write, data deletion, a merchant setting change, a force-push to a shared
    branch or a message outside the task.
-5. Follow repository rules. In a local Redo worktree without `AGENTS.local.md`,
-   read `~/Repo/agent-config/instructions/redo.md`.
+5. Follow repository rules. In a Redo checkout without `AGENTS.local.md`,
+   read `~/Repo/agent-config/instructions/redo.md`. On a numbered Coder
+   worker, read "On the worker" in
+   `~/.agents/skills/coordinator/references/coder-workers.md` before editing.
 6. Put evidence on the MR or in a file, labeled with the SHA it ran on. A
    summary is not evidence.
 7. Hand back what changed, where it is (branch, SHA, MR), the evidence, what is

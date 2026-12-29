@@ -42,6 +42,7 @@ approval gate of its own. What a coordinator may decide is under Decide.
 
 | Work | Member |
 | --- | --- |
+| Implementation assigned to Coder or new local implementation coordinated from `dew-team` | [One available Coder worker](references/coder-workers.md) |
 | RMR product work unless begun or assigned locally | RMR Lead, through the `rmr-factory` skill's `relay.py`. Never start an RMR member directly. |
 | Short, bounded research, review or checks | A native subagent |
 | Long implementation or validation outside RMR | A Redo Agent Work or a Cursor Cloud agent |
@@ -83,9 +84,8 @@ A member's handback is a claim. Before marking a unit done:
   request on the real artifact. Return material defects and missing proof
   to the owner. Recheck what changed. Wording alone needs no new review.
 - Keep evidence from an earlier head labeled with that head.
-- Run app stacks and installs on a member's own environment. `dew-team` hosts
-  T3 and the bridge, and a full stack there exhausts its memory and restarts
-  the workspace.
+- Keep app stacks and installs off `dew-team`. It hosts T3 and the bridge.
+  Coder workers use Cloud Buddy for Redo builds and runtime checks.
 
 ## Keep it moving
 

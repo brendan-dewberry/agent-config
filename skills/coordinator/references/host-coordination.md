@@ -55,6 +55,9 @@ that the coordinator reviewed the plan or that the user approved new scope.
 
 ## T3 Code
 
+For implementation on the numbered Coder workspaces, follow
+[Coder workers](coder-workers.md) for assignment, validation and reuse.
+
 Follow the host's own orchestration notes for `delegate_task`, thread tools
 and scheduled tasks. The `redo-agents` T3 instance shows Redo Agents Works as
 threads, so Brendan can open a member's Work from T3 and steer it. Messages to
