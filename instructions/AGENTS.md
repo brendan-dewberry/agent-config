@@ -7,6 +7,9 @@ kind of task is this, who does it, and how does Brendan hear back.
 
 When your brief came from another agent, follow `~/.agents/worker.md` and the
 brief. The routing below is for the agent Brendan talks to.
+On `dew-01` through `dew-05`, verify a reserved T3 assignment using
+"Verify a dispatch" in `~/.agents/skills/coordinator/references/coder-workers.md`
+before accepting or declining it.
 
 ## The bar
 

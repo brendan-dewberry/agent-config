@@ -36,8 +36,8 @@ branch across all hosts. Routine CI waits use no slot.
    in [Brendan's Redo rules](../../../instructions/redo.md#numbered-coder-workers).
    Run `workers attach ID TASK` with the returned remote task id.
    Record the task and child links in the project record.
-5. The dispatcher keeps the primary checkout read-only. Only dew-team
-   can read the reservation database. No reverse T3 link is needed.
+5. The dispatcher keeps the primary checkout read-only.
+   [Verify the dispatch](#verify-a-dispatch) before starting the child.
    Check the supplied host and slot against local `workers reconcile`.
    Return to the coordinator if the claim is missing or closed, the host
    differs, the slot is taken or a worktree is unexplained. Use
@@ -45,9 +45,23 @@ branch across all hosts. Routine CI waits use no slot.
    omitting the environment id. Pass the reservation, the numbered worker
    rules path and the implementation brief to exactly one child. Only T3
    prepares a checkout. Follow T3's completion instructions and return
-   the child's evidence. If dispatch
-   fails at either step, verify whether a tree or task exists before
-   release. Never fall back to writing in the shared checkout.
+   the child's evidence. If dispatch fails at either step, verify whether
+   a tree or task exists before release. Never fall back to writing in
+   the shared checkout.
+
+## Verify a dispatch
+
+Only dew-team reads the reservation database. On the worker, use the
+local T3 thread list to find your current thread. Read its T3 metadata.
+For a local child, follow its parent to the dispatcher on this host.
+The dispatcher's `delegatedFrom.environmentId` must match dew-team
+(`5d3bac2b-e7bf-4f82-8f0e-2ba2b3ce1f5b`) and `delegatedFrom.threadId`
+must match the reservation owner. A reverse T3 link is unnecessary.
+
+If either value is missing or differs, return the discrepancy to the
+coordinator. A matching dispatch and local inventory allow the reserved
+slot procedure under [the numbered worker rules](../../../instructions/redo.md#numbered-coder-workers).
+The assignment grants no extra release or other permissions.
 
 ## On the worker
 
