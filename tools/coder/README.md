@@ -55,11 +55,19 @@ T3 server. Only `dew-team` needs the worker in its linked environments.
 Approving a machine in T3 Connect, linking it from the coordinator and
 signing in to a model provider on the worker are separate steps.
 
+Before adding hosts, check the tunnel count in T3 Connect. The Mac,
+`dew-team` and five workers need seven slots. If the limit still shows three
+after subscribing to Pro, open the account menu, choose T3 Chat → Link T3
+Chat, confirm in the browser and refresh. [T3's remote access guide](https://t3.codes/docs/remote-access)
+lists the current limits.
+
 1. From the Mac, follow Redo's `coder-workspace` skill for budget, SSH and
    idle stop. Reuse the named workspace. For the approved pool keep `dew-01`
    medium. Create `dew-02` through `dew-05` as small when expanding, with
    128 GiB home disks, Tailscale enabled, service ports off and shallow
-   clones. Verify the active template accepts those settings. Keep the
+   clones. Use `--use-parameter-defaults` for the remaining parameters.
+   Verify the live settings and check `git rev-parse --is-shallow-repository`
+   on the worker. The snapshot can contain full history. Keep the
    two-hour idle stop and SSH's `--disable-autostart`. Stopped disks still
    incur charges.
 2. Follow the shared setup below. Each worker has its own T3 identity,
@@ -76,8 +84,11 @@ signing in to a model provider on the worker are separate steps.
    | Codex | `codex login status` reports ChatGPT | `codex login --device-auth` |
    | Claude Code | `claude auth status --json` reports `loggedIn: true` and `authMethod: claude.ai` | `claude auth login --claudeai` |
 
-   On the Mac, `~/.local/state/dew-01/sign-in.command --claude-only`
-   completes just the Claude step for `dew-01`.
+   On the Mac, run `~/.local/state/dew-workers/sign-in.command --t3 dew-04`
+   for a new worker, substituting the names of the provisioned workers
+   from `dew-02` through `dew-05`. Omitting `--t3` skips Connect.
+   For Claude alone on `dew-01`, use
+   `~/.local/state/dew-01/sign-in.command --claude-only`.
 
 4. On the worker, run [check-worker.sh](check-worker.sh) with its name and
    the expected full agent-config commit. From the Mac, for example:
@@ -105,9 +116,11 @@ signing in to a model provider on the worker are separate steps.
    `~/.config/redo-agents/api-key` with mode `600` on his own private
    workspace. Keep it out of logs and briefs. Give each worker its own
    T3, GitLab, Tailscale and subscription sessions.
-5. Reuse the existing T3 identity. For a new machine use
-   `t3 connect --for brendan@redo.com` and approve the matching machine in
-   T3 Connect. Register the checkout once with `t3 project add ~/project --title redo`.
+5. Reuse the existing T3 identity. Check `t3 connect status` and any
+   pending request before running `t3 connect --for brendan@redo.com`
+   on a new machine. Brendan compares the code in Terminal with the one
+   under T3 Connect → Machines waiting to join before approving.
+   Register the checkout once with `t3 project add ~/project --title redo`.
    Set the name with `t3 environment name "$CODER_WORKSPACE_NAME"`.
 6. Sign in once per workspace with
    `glab auth login --hostname gitlab.redo.builders --device -g https`.
