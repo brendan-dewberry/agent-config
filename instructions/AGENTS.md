@@ -88,6 +88,9 @@ included. State the choice in a few words, then read its playbook.
   members get neither: their own instructions on Redo Agents set their rules.
 - Delegate the outcome and constraints. Leave the method to the owner.
   Check the result, diff, MR and evidence against the request yourself.
+- For new work on `dew-01` through `dew-05`, follow the
+  [worker provider rule](../skills/coordinator/references/coder-workers.md#provider)
+  even when the coordinator runs on another provider.
 - Choose each delegate's model explicitly and record it in the brief. In Codex,
   use Sol or Astra to coordinate, Luna for narrow tasks and Sol for demanding
   implementation, debugging or analysis, escalating Luna to Sol when needed.

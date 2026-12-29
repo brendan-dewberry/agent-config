@@ -5,6 +5,20 @@ Only `dew-team` assigns the numbered pool. Each of `dew-01` through
 up to four linked T3 worktrees for implementation. Keep one writer per
 branch across all hosts. Routine CI waits use no slot.
 
+## Provider
+
+Use Brendan's **Claude Code subscription** for new assignments on the numbered
+workers unless he specifies another provider. Apply the rule to the remote
+dispatcher, its local implementation child and maintenance tasks. For each
+`delegate_task`, set `target.providerInstanceId` to `claudeAgent` and
+`target.model` to the destination's Claude model ID for the role in
+[Delegate](../../../instructions/AGENTS.md#delegate). Include both selections
+in the dispatch brief. Record the provider and model T3 actually ran.
+
+If Claude is unavailable, use another available Claude worker or report the
+blocker. Switching to Codex requires Brendan's explicit choice. Keep running
+assignments and separately selected Cloud Buddy models unchanged.
+
 ## Assign from dew-team
 
 1. Read the project record, existing owner, current MR head and holds.
