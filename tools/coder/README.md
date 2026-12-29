@@ -1,7 +1,7 @@
 # Coder workspace
 
 `startup.sh` starts T3, the agent-config sync and the Redo Agents tailnet
-forwarder. Only `dew-team` runs the RMR Factory bridge and its watchdog.
+forwarder.
 
 The `dev-workspace-monorepo` template runs `~/startup.sh` in the background on
 every start and writes its output to `~/startup.log`. On a Coder workspace,
@@ -40,13 +40,6 @@ read permission on `redo`. If Tailscale reports `no such host`, check the
 workspace grant with Infra. A developer's Mac and a tagged Coder workspace
 have separate identities. Retry the command after access changes. No
 restart is needed.
-
-## RMR Factory bridge
-
-`skills/rmr-factory/scripts/bridge.py` sends RMR Factory events to the T3
-threads on this workspace that own their runs. `startup.sh` starts it once
-`~/Documents/rmr-factory/routes.json` exists. The `rmr-factory` skill covers
-its heartbeat, log and testing.
 
 ## Implementation workers
 

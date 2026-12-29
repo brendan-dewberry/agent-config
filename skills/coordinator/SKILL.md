@@ -84,17 +84,15 @@ A member's handback is a claim. Before marking a unit done:
   request on the real artifact. Return material defects and missing proof
   to the owner. Recheck what changed. Wording alone needs no new review.
 - Keep evidence from an earlier head labeled with that head.
-- Keep app stacks and installs off `dew-team`. It hosts T3 and the bridge.
+- Keep app stacks and installs off `dew-team`. It hosts T3 and assigns work.
   Coder workers use Cloud Buddy for Redo builds and runtime checks.
 
 ## Keep it moving
 
-- Set the wake before ending a turn while members are working. For Factory
-  runs it is the `rmr-factory` bridge: own the run with `relay.py` and watch
-  each of its MRs with `relay.py watch-mr`, and the bridge wakes the thread
-  when something changes, so add no timed wake. For members that send no
-  events, use a T3 scheduled task, or `/loop 1h` in Claude Code. A promise to
-  check later is not a wake.
+- Use T3 delegation completions for Coder workers and T3 PR watches for
+  pending checks and reviews. The RMR Factory bridge has been retired. For
+  an explicitly assigned Factory run, check the Work directly. For members
+  that send no events, use a T3 scheduled task or `/loop 1h` in Claude Code.
 - At each check, read every member's side effects: commits, pushes,
   pipelines, MR state and run status, not its status text. A member is stuck
   when it errors, cannot take a turn, or shows nothing new for longer than its

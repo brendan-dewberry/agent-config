@@ -61,8 +61,8 @@ For implementation on the numbered Coder workspaces, follow
 Follow the host's own orchestration notes for `delegate_task`, thread tools
 and scheduled tasks. The `redo-agents` T3 instance shows Redo Agents Works as
 threads, so Brendan can open a member's Work from T3 and steer it. Messages to
-an RMR Factory run still go through `relay.py`, so the run's updates return to
-the thread that owns it.
+an existing RMR Factory run still go through `relay.py` to record its
+owner. Read the Work for updates.
 
 A thread launched with `t3_thread_launch` joins the launcher's group, so it
 shows nested under the launcher. A coordinator stands on its own: right after

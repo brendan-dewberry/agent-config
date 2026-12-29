@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deliver RMR Factory events to the T3 threads that own their runs.
 
-Usage: bridge.py              (started by tools/coder/startup.sh on dew-team)
+Usage: bridge.py              (manual launch)
        bridge.py --dry-run --cycles N   (print what it would send, change nothing)
 
 A run a thread owns in routes.json gets a live event stream: every question,
@@ -575,7 +575,7 @@ def main():
     started = {path: os.path.getmtime(path) for path in SOURCES}
     state = load_state()
     log(f"bridge started, {len(state['works'])} runs known, dry run {DRY_RUN}")
-    # Set by the watchdog in tools/coder/startup.sh. Popped so a self-restart doesn't repeat the notice.
+    # Pop the reason so a self-restart does not repeat the notice.
     restart_reason = os.environ.pop("RMR_BRIDGE_RESTART_REASON", None)
     if restart_reason:
         routes = factory.load_routes()

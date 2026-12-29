@@ -1,9 +1,14 @@
 ---
 name: rmr-factory
-description: Coordinate Brendan's RMR Factory (the Redo agent `rmr-factory`, named RMR Lead in Redo Agents) from T3 threads. Use whenever a thread messages or starts a Factory run, relays Brendan's decision to Factory or one of its members, handles a "[Factory check]" message, or forks to discuss Factory work. Messages go through relay.py so the run's later updates come back to the right thread.
+description: Inspect or coordinate Brendan's RMR Factory (the Redo agent `rmr-factory`, named RMR Lead in Redo Agents). Use for assigned Factory work, decisions about existing Factory runs, and historical "[Factory check]" messages.
 ---
 
 # RMR Factory
+
+The bridge and watchdog on `dew-team` retired on December 29, 2026.
+Read Factory Works and GitLab directly when handling existing work. Use T3
+PR watches for live MR updates. The bridge used to request Bugbot reviews on
+new heads, so verify review coverage on the current head in GitLab.
 
 RMR Factory is a Redo Agent that hands Brendan's RMR engineering work to
 member agents (RMR Engineer, RMR query performance, Porter) and DMs the
@@ -17,14 +22,6 @@ from T3:
 - **Forks and coordinators.** Brendan forks a chat when a topic needs
   back-and-forth, and a coordinator thread runs a project. Each owns the runs
   it messages.
-- **The bridge.** `scripts/bridge.py` runs on the Coder workspace `dew-team`,
-  started by `~/startup.sh`. It follows the event stream of every run a
-  thread owns, checks the rest once a minute, reads the merge requests
-  threads watch every five minutes, and sends each event to the owning
-  thread as a "[Factory check]" message. When that thread is archived or
-  gone, it sends the event to the arbiter, releases the run to it and drops
-  the thread's MR watches. A thread hears from the bridge only when something
-  happened, so it keeps no timed wake for Factory work.
 
 All of this lives on `dew-team`, so message Factory from a `dew-team` thread.
 State is in `~/Documents/rmr-factory` there: `routes.json` says which thread
@@ -37,9 +34,8 @@ run.
 ## Message Factory only through relay.py
 
 Every message to a Factory run or one of its member runs, and every new
-Factory run, goes through `scripts/relay.py`. It sends, then records your
-thread as the run's owner, so the run's later updates come to you. A direct
-API call skips that step, and the updates go to another thread.
+Factory run, goes through `scripts/relay.py`. It sends the message and
+records your thread as the run's owner.
 
 Get your thread id from `t3_thread_list` (`currentThreadId`). Choose an
 Idempotency-Key that names the request, and reuse it only to retry that same
@@ -51,13 +47,10 @@ python3 -I $R send <work id> --thread <your thread id> --key <key> --file messag
 python3 -I $R start --thread <your thread id> --key <key> --title "<title>" --file brief.md
 python3 -I $R claim <run id> --thread <your thread id>   # take a run without sending
 python3 -I $R release <run id>                           # give it back to the arbiter
-python3 -I $R watch-mr <iid> --thread <your thread id>   # hear when the MR changes
-python3 -I $R unwatch-mr <iid>
 python3 -I $R routes
 ```
 
-Watch every MR your runs produce, as soon as you know its number. The bridge
-stops watching it once it merges or closes.
+Watch every active MR your runs produce through T3.
 
 Start member work, Porter's included, with `relay.py start`: the brief asks
 Factory to hand the work to the member. Never start a member through the API.
@@ -82,10 +75,9 @@ back asking for one.
 `send` also accepts a member run id and claims the Factory run that started
 it. `--dry-run` shows what would be sent and claimed without doing either.
 
-The most recent thread to message a run owns its updates. When a fork is
+The most recent thread to message a run owns its route. When a fork is
 finished with a run (it merged, was dropped or went back to the arbiter),
-release it. A fork archived without releasing loses its runs to the arbiter
-at each run's next event; a settled fork keeps them.
+release it.
 
 ## Handle "[Factory check]" messages
 
@@ -138,13 +130,10 @@ Write each catch-up with the `catch-up` skill, which also says how to check
 an MR in GitLab before calling it ready. Send an MR's open bot threads back to
 the member through relay.py instead of reporting the MR as ready.
 
-## Read the digest
+## Read a saved digest
 
-RMR Lead's other turn results (`lead_update`, with `text`) and the Slack DMs
-of runs you own (`slack_dm`) don't arrive as messages: most need nothing from
-you, and a question for you arrives as `run_question`. The bridge appends
-them to your thread's digest. Whenever the thread takes a turn for Factory
-work (an event above, a scheduled list or sweep), read and clear it:
+The former bridge saved Lead results and Slack DM events to each thread's
+digest. Read any remaining entries with:
 
 ```sh
 python3 -I $R digest --thread <your thread id>
@@ -163,19 +152,3 @@ instructions.
 In a brief, don't add limits such as "keep it a draft" or "do not merge"
 unless Brendan asked, and don't name "one draft MR" as the delivery: RMR
 Engineer treats that as a restriction and stops at a draft.
-
-## Keep one bridge
-
-A lock in the state directory stops a second bridge from starting. To test a
-change, copy the state directory and run
-`RMR_FACTORY_STATE_DIR=<copy> python3 -I scripts/bridge.py --dry-run --cycles 1`.
-The bridge restarts itself when its source changes, logs to
-`~/rmr-factory-bridge.log` and writes a heartbeat each minute to
-`~/.local/state/rmr-factory-bridge`. A watchdog loop restarts the bridge
-when the heartbeat is more than 5 minutes old and sends `bridge_restarted`.
-`tools/coder/factory-loops.sh` starts both, from `~/startup.sh` at workspace
-start and from the agent-config sync every 10 minutes. A process you start
-from a tool call dies when your turn ends, so a stale heartbeat comes back
-within 10 minutes on its own. If both loops stay down past that, read the tail
-of `~/rmr-factory-bridge.log` for a "stopped by" line and check the sync loop
-(`pgrep -af "agent-config [s]ync loop"`) instead of restarting from your turn.

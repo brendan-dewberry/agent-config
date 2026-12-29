@@ -1,7 +1,7 @@
 #!/bin/sh
-# Brings back the T3 server, the agent-config sync, the Redo Agents tailnet
-# forwarder and the RMR Factory bridge, none of which survive a workspace
-# stop. Linked as ~/startup.sh, which the Coder template runs on every start.
+# Brings back the T3 server, the agent-config sync and the Redo Agents tailnet
+# forwarder after a workspace stop. Linked as ~/startup.sh, which the Coder
+# template runs on every start.
 # Safe to rerun.
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -58,11 +58,6 @@ old=$(sudo ss -ltnpH "sport = :443" | sed -n 's/.*pid=\([0-9]*\).*/\1/p' | head 
 sudo setsid nohup socat TCP-LISTEN:443,bind=127.0.0.1,fork,reuseaddr \
   EXEC:"$HOME/bin/agents-nc" > /tmp/agents-forward.log 2>&1 < /dev/null &
 
-# Only the coordinator hosts the Factory bridge and watchdog.
-if [ "${CODER_WORKSPACE_NAME:-}" = dew-team ]; then
-  "$(dirname -- "$(readlink -f -- "$0")")/factory-loops.sh"
-fi
-
 tries=0
 until t3 connect status 2>&1 | grep -q "can reach this machine" || [ "$tries" -ge 10 ]; do
   tries=$((tries + 1))
@@ -73,11 +68,6 @@ code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 https://agents.redo.
 echo "agents.redo.builders: HTTP $code (401 without a key means reachable)"
 cat "$HOME/.local/state/agent-config-sync" 2> /dev/null || echo "agent-config: first sync still running"
 [ "${CODER_WORKSPACE_NAME:-}" = dew-team ] || exit 0
-if pgrep -f "rmr-factory/scripts/[b]ridge.py" > /dev/null; then
-  echo "rmr-factory bridge: running, log ~/rmr-factory-bridge.log"
-else
-  echo "rmr-factory bridge: not running"
-fi
 
 # The probe uses the same workspace identity and query path as the caller.
 if "$HOME/Repo/agent-config/tools/coder/waypoint-query" 'SELECT 1' > /dev/null; then
