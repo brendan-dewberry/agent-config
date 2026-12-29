@@ -104,14 +104,34 @@ A member's handback is a claim. Before marking a unit done:
 - At each check, read every member's side effects: commits, pushes,
   pipelines, MR state and run status, not its status text. A member is stuck
   when it errors, cannot take a turn, or shows nothing new for longer than its
-  kind of work normally takes. Replace a stuck member at once with a fresh one
-  briefed from the record.
+  kind of work normally takes. Recover a stuck member promptly. For a branch
+  writer follow "Merge conflicts" before replacing it. For other work brief a
+  fresh member from the record.
 - When an MR in a stack merges, have the next MR's owner merge main into it at
   once, then check its diff and `has_conflicts`. A squash merge leaves the next
   MR conflicted, with the merged MR's changes still in its diff.
 - A member waiting on a question is not stuck. Answer it when the answer is
   inside the approved scope; otherwise put it in the catch-up with your
   recommendation.
+
+## Merge conflicts
+
+At each wake check the MR's source SHA, target and `has_conflicts`, even
+when another gate shows first. Treat a conflict reported by CI or a trial
+merge the same way. Check the claim, recent pushes and actual Work activity
+for a writer fixing this head. A bot name or an open assignment alone
+doesn't prove anyone is working on it.
+
+- If the owner is making progress, follow that work. If missing, stalled
+  or disputed, send the MR, head, target and evidence to its RMR Lead via
+  `relay.py` now. Verify the Lead resumed or assigned one Engineer. For
+  non-RMR work reach the existing owner directly. Never start a parallel
+  writer. Keep a stacked child on its own branch.
+- Routine conflict repair needs no coordinator approval. Verify the new
+  diff against the target, generated files, checks, reviews and conflict
+  state. Carry forward explicit holds and merge train choices. Escalate
+  only decisions outside the team's authority, including unsafe ambiguity.
+  All security, approval and release checks still apply.
 
 ## Drive
 
@@ -121,8 +141,8 @@ Run a drive pass at every wake and before every list:
 1. For each unit, write its next action, its owner and when it is due in the
    record. Read the artifact for it: run, MR, pipeline, threads.
 2. Act on every unit that has no owner, is past due, or waits on something
-   you can clear: a conflicted MR (`has_conflicts`) gets main merged in by its
-   owner, a red job gets a retry or a fix round, a Bugbot-ready head gets
+   you can clear. Follow "Merge conflicts" for a conflicted MR. A red job
+   gets a retry or a fix round, a Bugbot-ready head gets
    `bugbot run`, open review threads go back to the owner, a clean green MR
    gets checked against its release checks.
 3. An MR or run with no activity for 3 days gets an action today: a nudge, a
