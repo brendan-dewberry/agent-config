@@ -50,6 +50,10 @@ if [[ -n ${2:-} ]]; then
 fi
 check 'worker rules' test "$HOME/.agents/worker.md" -ef "$config/instructions/worker.md"
 check 'personal Redo rules' test AGENTS.local.md -ef "$config/instructions/redo.md"
+check 'slot tools' test "$HOME/.local/bin/workers" -ef "$config/tools/coder/workers"
+for tool in bazel bazelisk; do
+  check "$tool guard" test "$(command -v "$tool" || true)" -ef "$config/tools/coder/cloud-only"
+done
 check 'T3 name' test "$(timeout 10 t3 environment name 2>/dev/null || true)" = "$1"
 check 'T3 Connect' check_connect
 check 'Codex subscription' check_subscription

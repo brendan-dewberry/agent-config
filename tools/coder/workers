@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""Reserve numbered Coder slots on dew-team and account for T3 worktrees on workers."""
+import argparse
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import sqlite3
+import subprocess
+import sys
+from contextlib import contextmanager
+
+HOSTS = tuple(f"dew-{n:02}" for n in range(1, 6))
+SLOTS = range(1, 5)
+ROOT = Path.home() / "project"
+POOL = Path.home() / "Documents/coordinators/coder-workers"
+STATE = Path.home() / ".local/state/coder-slots"
+HOST = os.environ.get("CODER_WORKSPACE_NAME")
+ORIGIN = "https://gitlab.redo.builders/redo/redoapp/product/redo"
+
+
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def git(*args, cwd=None):
+    return subprocess.check_output(
+        ["git", "-C", cwd or ROOT, *args], text=True, timeout=45,
+        env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    ).rstrip("\n")
+
+
+def branch_name(name):
+    require(name not in ("main", "master", "production", "HEAD") and
+            not name.startswith(("-", "release/")), "Expected a topic branch")
+    git("check-ref-format", "refs/heads/" + name, cwd=Path.home())
+    return name
+
+
+def coordinator(args):
+    require(HOST == "dew-team", "Reservations live on dew-team")
+    POOL.mkdir(parents=True, exist_ok=True)
+    with sqlite3.connect(POOL / "slots.sqlite3", timeout=10) as db:
+        db.row_factory = sqlite3.Row
+        db.executescript("""
+            CREATE TABLE IF NOT EXISTS assignments(
+              id TEXT PRIMARY KEY, host TEXT, slot INTEGER, branch TEXT,
+              owner TEXT, record TEXT, task TEXT, claimed TEXT DEFAULT CURRENT_TIMESTAMP,
+              closed TEXT, evidence TEXT);
+            CREATE UNIQUE INDEX IF NOT EXISTS active_slot
+              ON assignments(host,slot) WHERE closed IS NULL;
+            CREATE UNIQUE INDEX IF NOT EXISTS active_branch
+              ON assignments(branch) WHERE closed IS NULL;
+        """)
+        db.execute("BEGIN IMMEDIATE")
+        if args.command == "status":
+            rows = db.execute("SELECT * FROM assignments WHERE closed IS NULL ORDER BY host,slot")
+            return {"reservations": [dict(row) for row in rows],
+                    "legacy": [h for h in HOSTS if (POOL / h).exists()]}
+        if args.command == "claim":
+            require(not any((POOL / h).exists() for h in HOSTS),
+                    "Reconcile pre-slot reservations before dispatch")
+            taken = {r[0] for r in db.execute(
+                "SELECT slot FROM assignments WHERE host=? AND closed IS NULL", (args.host,))}
+            slot = next((n for n in SLOTS if n not in taken), None)
+            require(slot, "Host fully reserved")
+            key = secrets.token_hex(12)
+            db.execute("""INSERT INTO assignments(id,host,slot,branch,owner,record)
+                          VALUES(?,?,?,?,?,?)""",
+                       (key, args.host, slot, branch_name(args.branch), args.owner, args.record))
+        else:
+            key = args.id
+            if args.command == "attach":
+                result = db.execute("""UPDATE assignments SET task=?
+                    WHERE id=? AND closed IS NULL AND task IS NULL""", (args.task, key))
+            else:
+                result = db.execute("""UPDATE assignments SET closed=CURRENT_TIMESTAMP,evidence=?
+                    WHERE id=? AND closed IS NULL""", (args.evidence, key))
+            require(result.rowcount == 1, "Unknown, closed or already attached assignment")
+        return dict(db.execute("SELECT * FROM assignments WHERE id=?", (key,)).fetchone())
+
+
+@contextmanager
+def lock_worker():
+    require(HOST in HOSTS, "Run on a numbered worker")
+    STATE.mkdir(parents=True, exist_ok=True)
+    with (STATE / "lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        require(git("remote", "get-url", "origin").removesuffix(".git") == ORIGIN,
+                "Unexpected primary repository")
+        yield
+
+
+def inventory():
+    # Include detached, locked and missing entries. Git's branch list omits these.
+    paths = [Path(s[9:]) for s in git("worktree", "list", "--porcelain", "-z").split("\0")
+             if s.startswith("worktree ")]
+    require(paths and paths[0] == ROOT.resolve(), "Unexpected primary checkout")
+    return paths
+
+
+def worker(args):
+    with lock_worker():
+        paths = inventory()
+        records = [json.loads(p.read_text()) for p in STATE.glob("*.json")]
+        if args.command == "reconcile":
+            return {"host": HOST, "worktrees": list(map(str, paths)),
+                    "assignments": records, "free_bytes": shutil.disk_usage(ROOT).free,
+                    "unassigned": [str(path) for path in paths[1:]
+                                   if not any(r["path"] == str(path) for r in records)],
+                    "missing": [r["id"] for r in records if Path(r["path"]) not in paths[1:]]}
+        require(re.fullmatch("[a-f0-9]{24}", args.id), "Invalid assignment id")
+        marker = STATE / (args.id + ".json")
+        if args.command == "bind":
+            require(HOST == args.host and len(paths) <= 1 + len(SLOTS),
+                    "Wrong host or more than four linked worktrees")
+            path = Path.cwd().resolve()
+            require(path in paths[1:], "Run from the assigned linked worktree root")
+            require(not any(r["slot"] == args.slot or r["path"] == str(path) for r in records),
+                    "Slot or worktree already bound")
+            for name in ("bazel", "bazelisk"):
+                binary = shutil.which(name)
+                guard = Path(__file__).resolve().with_name("cloud-only")
+                require(binary and guard.samefile(binary), f"Missing PATH guard for {name}")
+            entry = dict(id=args.id, host=HOST, slot=args.slot, path=str(path), inode=path.stat().st_ino,
+                         initial_branch=git("symbolic-ref", "--short", "HEAD", cwd=path),
+                         branch=branch_name(args.branch), start=git("rev-parse", "HEAD", cwd=path))
+            with marker.open("x") as f:
+                json.dump(entry, f)
+            return entry
+
+        entry = json.loads(marker.read_text())
+        path = Path(entry["path"])
+        require(entry["id"] == args.id and entry["host"] == HOST, "Wrong assignment")
+        journal = marker.with_suffix(".removing")
+        if journal.exists() and path not in paths and not os.path.lexists(path):
+            require(journal.read_text() == args.sha, "Check the previous cleanup SHA")
+            marker.unlink()
+            journal.unlink()
+            return {**entry, "removed": args.sha}
+        require(path in paths[1:] and path.resolve() == path and path.is_dir() and
+                path.stat().st_ino == entry["inode"],
+                "Assignment does not match a linked checkout")
+        require(not Path.cwd().resolve().is_relative_to(path), "Run cleanup from outside this tree")
+        branch = git("symbolic-ref", "--short", "HEAD", cwd=path)
+        head = git("rev-parse", "HEAD", cwd=path)
+        require(head == args.sha, "HEAD changed")
+        require(branch == entry["branch"] or
+                (args.unused and branch == entry["initial_branch"]), "Branch changed")
+        if args.unused:
+            require(head == entry["start"], "Used worktree requires a pushed branch")
+            git("fetch", "--no-write-fetch-head", "origin", "refs/heads/main:refs/remotes/origin/main")
+            git("merge-base", "--is-ancestor", head, "refs/remotes/origin/main")
+        else:
+            ref = "refs/heads/" + branch
+            require(git("ls-remote", "--exit-code", "origin", ref) == head + "\t" + ref,
+                    "Remote branch does not match HEAD")
+        gitdir = Path(git("rev-parse", "--absolute-git-dir", cwd=path))
+        for name in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge",
+                     "rebase-apply", "sequencer", "BISECT_START", "index.lock"):
+            require(not (gitdir / name).exists(), "Git operation in progress")
+        # Git can silently discard edits behind assume-unchanged or sparse flags.
+        entries = git("ls-files", "-v", "-z", cwd=path).split("\0")
+        require(not any(e and (e[0] == "S" or e[0].islower()) for e in entries),
+                "Index flags can hide local work")
+        require(not git("status", "--porcelain", "--ignored", "--untracked-files=all", cwd=path),
+                "Preserve local changes, including untracked or ignored files")
+        require(git("rev-parse", "HEAD", cwd=path) == head, "HEAD moved during cleanup")
+        journal.write_text(head)
+        git("worktree", "remove", str(path))
+        require(path not in inventory() and not path.exists(), "Removal incomplete")
+        marker.unlink()
+        journal.unlink()
+        return {**entry, "removed": head}
+
+
+def main():
+    os.umask(0o077)
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("status", help="list active reservations on dew-team")
+    claim = commands.add_parser("claim", help="reserve a slot on a verified host")
+    claim.add_argument("host", choices=HOSTS)
+    claim.add_argument("branch")
+    claim.add_argument("owner", help="coordinator thread")
+    claim.add_argument("record", help="project record path")
+    attach = commands.add_parser("attach", help="record the T3 task")
+    attach.add_argument("id")
+    attach.add_argument("task")
+    release = commands.add_parser("release", help="close a verified handoff on dew-team")
+    release.add_argument("id")
+    release.add_argument("evidence", help="verified cleanup receipt or failed dispatch evidence")
+    commands.add_parser("reconcile", help="inventory the worker without changing Git")
+    bind = commands.add_parser("bind", help="account for the T3 worktree before editing")
+    bind.add_argument("id")
+    bind.add_argument("host", choices=HOSTS)
+    bind.add_argument("slot", type=int, choices=SLOTS)
+    bind.add_argument("branch")
+    cleanup = commands.add_parser("cleanup", help="retire an idle, pushed worker checkout")
+    cleanup.add_argument("id")
+    cleanup.add_argument("sha", help="full verified remote SHA")
+    cleanup.add_argument("--unused", action="store_true", help="unchanged initial commit on main")
+    args = parser.parse_args()
+    require(os.environ.get("CODER") == "true", "Run on Coder")
+    if args.command in ("bind", "cleanup", "reconcile"):
+        result = worker(args)
+    else:
+        result = coordinator(args)
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, OSError, sqlite3.Error, subprocess.SubprocessError) as exc:
+        sys.exit(f"workers: {exc}")

@@ -1,74 +1,86 @@
 # Coder workers
 
-`dew-team` coordinates. `dew-01` through `dew-05` are interchangeable
-implementation workers. Use any available worker, regardless of size.
-Each keeps one checkout at `/home/coder/project`. A branch has one writer
-across all hosts. Two branches being edited at once need two workers.
+Only `dew-team` assigns the numbered pool. Each of `dew-01` through
+`dew-05` has one maintenance checkout at `/home/coder/project` and
+up to four linked T3 worktrees for implementation. Keep one writer per
+branch across all hosts. Routine CI waits use no slot.
 
 ## Assign from dew-team
 
-1. Check the project record, existing branch owner and T3 activity. Resume
-   the owner when possible. Keep explicit holds, release decisions and
-   selected environments. A stopped agent can have unpushed work.
-2. Resolve the workspace by name in `t3_environment_links`. Read its machine
-   pressure, find the project by checkout path and inspect its threads,
-   including delegates. Prefer a reachable, idle worker. For a stopped,
-   missing or signed-out worker, follow the [setup guide](../../../tools/coder/README.md#implementation-workers).
-   Verify the assigned provider on that worker. Codex and Claude Code
-   sign in independently. A missing sign-in blocks only that provider.
-3. Reserve the worker on `dew-team` before dispatch. Under
-   `~/Documents/coordinators/coder-workers`, use `mkdir` on the worker name
-   without `-p` and write the project record path, branch and owner inside.
-   If the directory already exists, check its owner and use a different
-   free worker for unrelated work. Reconcile an abandoned reservation
-   against the thread, checkout and pending checks before reclaiming it.
-   Pass the task details in the brief. Worker disks cannot read the
-   coordinator's project record.
-4. Use `delegate_task` with the worker's environment and project IDs,
-   the selected subscription model and shared checkout isolation. Include
-   the expected workspace, config revision, branch, base, task record,
-   evidence required and remaining authority in the brief. Record the
-   returned task and link. Follow the host's completion instructions.
-   A full pool means the next independent assignment waits for a free worker.
+1. Read the project record, existing owner, current MR head and holds.
+   Check `workers status` on dew-team for reservations, including previous
+   whole-host claims. An empty reservation list alone proves nothing about
+   availability. Resolve the host in `t3_environment_links`, check pressure,
+   current threads including delegates and the T3 project at the primary
+   checkout. Verify the selected subscription. For missing access, see the
+   [setup guide](../../../tools/coder/README.md#implementation-workers).
+2. Before using a host, reconcile its physical inventory with reservations.
+   Get `workers reconcile` on the host via a shared, read-only maintenance
+   task at the primary checkout. Reuse that inventory within a dispatch
+   wave, counting pending starts. Include detached and stale entries.
+   If an assignment, checkout or writer is unexplained, recover it first.
+   With four linked trees or reservations, pick another host. If all slots
+   are busy, put the task in the project record for the next handoff.
+3. Run `workers claim HOST BRANCH OWNER RECORD` on dew-team. Supply the
+   coordinator thread and absolute project record path. Save the returned
+   id and slot. The [CLI](../../../tools/coder/workers) serializes claims
+   and rejects duplicate branches. Reserve before launching, even on retries.
+4. Use `delegate_task` with that environment and project, selected model
+   and `isolation: "worktree"`. T3 alone prepares the checkout. Include
+   the id, slot, host, config revision, expected branch, base, evidence,
+   Cloud Buddy topic and authority in the brief. The worker cannot read
+   dew-team's disk. Record the returned task with `workers attach ID TASK`
+   and the link in the project record. Follow T3's completion instructions.
+   If dispatch fails, verify whether a tree or task exists before release.
+   Never fall back to writing in the shared checkout.
 
 ## On the worker
 
-- Confirm the assigned workspace, personal rules revision and repository.
-  Run [check-worker.sh](../../../tools/coder/check-worker.sh) with the
-  workspace name and expected config commit on first use or after setup
-  changes. Report gaps and continue work that needs no missing access.
-  Inspect status, local commits and outstanding work before changing
-  branches. Report unexpected changes to the coordinator and preserve them.
-  Use the existing checkout only. Fetch the current remote base before
-  branching. For resumed work reconcile the existing remote and local heads.
-- For Redo product work follow [Keep it local](../../../playbooks/product-development.md#keep-it-local)
-  with the `rmr-engineer` skill. Use its single-checkout cloud host rules.
-  Brendan selects Cloud Buddy for all application checks, including Bazel
-  and generation, even on a Coder host.
-  Keep the topic with its MR. Report failed access or a spend stop and
-  continue independent work. Keep static instruction checks local.
-- Own routine conflicts and CI repairs while assigned. When only remote CI,
-  review or the merge train remains, hand back promptly. Report the branch,
-  MR, pushed and tested SHAs, evidence, checkout status, pending jobs and
-  next action. Flag local changes, unpushed commits and any process that can
-  still use the checkout or push to the branch. Leave MR watches to the
-  coordinator.
+- Read [Brendan's Redo rules](../../../instructions/redo.md) in every
+  linked checkout. Brendan's exception covers only numbered pool assignments
+  created by T3. Keep the primary checkout for read-only maintenance.
+  Verify your workspace and config. Run
+  [check-worker.sh](../../../tools/coder/check-worker.sh) with host and
+  config SHA on first use and after setup changes. Report access gaps.
+- From the linked worktree root run `workers bind ID HOST SLOT BRANCH`
+  before editing. Stop if it fails. Use only that path. Check branch, status,
+  local commits and current remote base. For an existing branch reconcile
+  the remote head with local work first. T3 may generate a branch name.
+  Fetch the base as directed in the Redo rules. Confirm the intended topic
+  and base before editing. Preserve unexpected
+  work and return any mismatch to the coordinator. No shared Git config
+  changes, global cleanup, or switches in another checkout.
+- Follow [Keep it local](../../../playbooks/product-development.md#keep-it-local).
+  Use Cloud Buddy for all application checks. Include the assignment id in
+  its topic because topic state is shared across worktrees. Keep Git hooks
+  intact. If validation is unavailable, report the gap without running Bazel.
+- Checkpoint cohesive changes on the task branch and push recoverable work
+  early under the usual validation and review rules. Only pushed commits
+  are recoverable from GitLab. Never assume a restarted worker preserved
+  the tree. Keep the normal stop and pause rules.
+- Own routine conflicts and CI fixes while assigned. Hand back the id,
+  path, branch, MR, pushed and tested SHAs, evidence, status including
+  ignored files, remaining checks, possible writers and next action. Leave
+  MR watches to dew-team. When only remote checks or review remain, finish.
 
 ## Reuse
 
-On `dew-team`, verify the remote head against the handoff and record the
-owner, evidence and remaining checks. Keep the MR watch on the coordinator
-so a CI event wakes it even when the worker has stopped.
+On dew-team verify the handoff and remote head. Record remaining checks and
+own the MR watch. Confirm the implementation task ended and no process,
+including a Buddy fix, still needs the checkout or can write the branch.
 
-Release the worker as soon as the assignment ends with a clean checkout,
-all work pushed and no process left that needs the checkout or can write
-the branch. This includes checking for Cloud Buddy fixes still in flight.
-Remote checks, review and train waits alone take no worker. Remove only your
-own reservation entry and empty directory. Reuse the worker for unrelated
-work or let it stop on idle.
-
-When an event needs a code change, check the current MR head, existing
-fixers and branch owner first. Reserve an available worker before resuming.
-Prefer the original worker when free. Otherwise pass the recorded handoff to
-one new writer after confirming the prior writer has finished. If all workers
-are busy, record the repair for the next free worker. Preserve release holds.
+1. Run `workers cleanup ID FULL_SHA` on the worker through a shared
+   maintenance task outside the linked checkout. This removes only the
+   registered clean tree after verifying its branch and live remote SHA.
+   If interrupted after removal, retry with the same id and SHA.
+   For a never-used tree only, `--unused` requires its original HEAD on
+   main. It leaves the branch intact. Never force removal.
+2. Check the returned id, path and SHA against the project record. Run
+   `workers release ID EVIDENCE` on dew-team with the cleanup proof, or
+   the verified absence of any checkout and writer after failed dispatch.
+   Save the history in the project record. Assign queued repairs first.
+3. On interruption or restart, compare `workers status`, T3 activity,
+   `workers reconcile`, Git status and pending writes. Preserve uncertain
+   local work. Reservations never expire by age. Resolve a missing checkout
+   against the remote and last handoff. Reassign a repair to one available
+   slot only after the earlier writer has stopped. Keep release holds.

@@ -1,0 +1,3 @@
+#!/bin/sh
+echo "Local Bazel is disabled on Coder workers. Use Cloud Buddy for builds, tests, generation and dependency installation." >&2
+exit 126

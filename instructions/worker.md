@@ -16,7 +16,8 @@ rule only when it says so in so many words.
    branch or a message outside the task.
 5. Follow repository rules. In a Redo checkout without `AGENTS.local.md`,
    read `~/Repo/agent-config/instructions/redo.md`. On a numbered Coder
-   worker, read "On the worker" in
+   worker, read Brendan's numbered worker exception in
+   `~/Repo/agent-config/instructions/redo.md` and "On the worker" in
    `~/.agents/skills/coordinator/references/coder-workers.md` before editing.
 6. Put evidence on the MR or in a file, labeled with the SHA it ran on. A
    summary is not evidence.

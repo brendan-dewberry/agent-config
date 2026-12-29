@@ -62,8 +62,8 @@ Chat, confirm in the browser and refresh. [T3's remote access guide](https://t3.
 lists the current limits.
 
 1. From the Mac, follow Redo's `coder-workspace` skill for budget, SSH and
-   idle stop. Reuse the named workspace. For the approved pool keep `dew-01`
-   medium. Create `dew-02` through `dew-05` as small when expanding, with
+   idle stop. Reuse the five existing workers, `dew-01` through
+   `dew-05`. Each uses medium compute with
    128 GiB home disks, Tailscale enabled, service ports off and shallow
    clones. Use `--use-parameter-defaults` for the remaining parameters.
    Verify the live settings and check `git rev-parse --is-shallow-repository`
@@ -71,7 +71,7 @@ lists the current limits.
    two-hour idle stop and SSH's `--disable-autostart`. Stopped disks still
    incur charges.
 2. Follow the shared setup below. Each worker has its own T3 identity,
-   provider sessions and checkout. Leave Factory routes and project
+   provider sessions and primary checkout. Leave Factory routes and project
    records on the coordinator. Check that the personal rules sync from
    GitHub and that the machine can reach the Redo Agents API over Tailscale.
 3. Include both subscription sign-ins in each Mac launcher. Check each
@@ -103,6 +103,20 @@ lists the current limits.
 5. From `dew-team`, use `t3_environment_link` for a missing worker. Verify
    the link and `redo` project before [assigning work](../../skills/coordinator/references/coder-workers.md).
    Confirm a real task runs there and hands back evidence.
+
+## Slot management
+
+The [assignment procedure](../../skills/coordinator/references/coder-workers.md)
+covers dispatch and recovery. On dew-team, `workers status` reads the active
+assignments in `~/Documents/coordinators/coder-workers/slots.sqlite3`. Closed
+rows retain the history. On each numbered worker, `workers reconcile` lists
+Git worktrees and registrations in `~/.local/state/coder-slots`. Nothing
+expires automatically. The installer adds PATH guards for bazel and bazelisk
+on numbered workers only. Check the actual session PATH before writing.
+The guards prevent accidental commands. They are not a system sandbox.
+
+Run `python3 tools/coder/test_workers.py` in agent-config to exercise the
+reservation and cleanup checks with disposable local Git fixtures.
 
 ## Shared setup
 

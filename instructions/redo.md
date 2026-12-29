@@ -25,10 +25,22 @@ Route each task with the rulebook (`~/.agents/AGENTS.md`) and its playbooks in
   from a fetched `origin/main` with read-only Git. Keep the active checkout and
   unrelated work as they are.
 
+## Numbered Coder workers
+
+Brendan authorizes this exception to Redo's single-checkout rule only
+on `dew-01` through `dew-05`. A reserved T3 assignment may use one linked
+worktree, up to four per host plus the maintenance checkout. Follow
+[the slot procedure](../skills/coordinator/references/coder-workers.md#on-the-worker)
+before writing. Keep the standard rule everywhere else. Never run local
+Bazel or Bazelisk on these workers, including through wrappers or absolute
+paths. Preserve Git hooks. If a hook needs Bazel, stop and report it.
+
 ## New worktrees and checkouts
 
-Before creating a worktree or checkout, fetch `origin/main` and start from that
-fresh revision. Use a different base only when Brendan says so. If the fetch
+For a numbered T3 slot, treat the prepared checkout as a placeholder.
+Fetch `origin/main` before assigning the topic to that checkout. Elsewhere
+fetch `origin/main` before creating a checkout. Start from that fresh revision.
+Use a different base only when Brendan says so. If the fetch
 fails, report the blocker instead of continuing from stale refs. Preserve
 existing checkouts and uncommitted work.
 

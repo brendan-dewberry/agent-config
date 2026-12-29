@@ -78,6 +78,16 @@ fi
 if [[ "${CODER:-}" == true ]]; then
   add_link "$repo_dir/tools/coder/startup.sh" startup.sh
   add_link "$repo_dir/tools/coder/waypoint-query" .local/bin/waypoint-query
+  case "${CODER_WORKSPACE_NAME:-}" in
+    dew-team|dew-0[1-5]) add_link "$repo_dir/tools/coder/workers" .local/bin/workers ;;
+  esac
+  case "${CODER_WORKSPACE_NAME:-}" in
+    dew-0[1-5])
+      for name in bazel bazelisk; do
+        add_link "$repo_dir/tools/coder/cloud-only" ".local/bin/$name"
+      done
+      ;;
+  esac
 fi
 
 for skill_dir in "$repo_dir"/skills/*; do
