@@ -14,8 +14,6 @@ repository's shared skills and docs, and Redo Agents source.
 - Commit and push to `origin main` as part of the request, without asking
   again. Stage only the requested change, leave other uncommitted work in that
   repository unstaged and untouched, and say what remains uncommitted.
-- The `reflect` skill turns a session's lessons into proposed edits and waits
-  for approval before changing anything.
 
 ## Repository skills and docs
 

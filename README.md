@@ -35,7 +35,7 @@ order, and this repository follows the same order.
 | `weekly-report` | Draft the Friday RMR update | Redo unified MCP |
 | `grilling` | Interview Brendan to settle a plan, a round of questions at a time | `domain-modeling` when notes are wanted |
 | `domain-modeling` | Sharpen domain terms and record decisions in local notes | None |
-| `reflect` | Turn a session's lessons into proposed skill and playbook edits | `writing-for-agents` |
+| `correct` | Prevent recurring agent mistakes through code, types, lint or tests | None |
 | `unslop` | Cut AI patterns from prose | None |
 | `writing-for-agents` | Write skills, instructions and playbooks | None |
 | `redo-agents-api` | Inspect and manage Redo Agents over its HTTP API | Redo Agents API key |

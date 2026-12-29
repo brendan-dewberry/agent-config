@@ -72,7 +72,7 @@ state. A session that picks up the run reads the last rows first and adds a
 ## 5. Hand back
 
 Check the whole against the finish line on the real product, not only the
-check you built. Turn a correction you made more than once into a check, lint
-rule, script or proposed skill edit (the `reflect` skill). Then report with the
+check you built. For a recurring mistake, prefer a code change or automated
+check. Propose a skill edit when the decision requires judgment. Report with the
 `catch-up` skill: whether the finish line is met, what landed, what was
 reverted, where the trail is, and what is still open.
