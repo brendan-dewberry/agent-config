@@ -47,14 +47,28 @@ across all hosts. Two branches being edited at once need two workers.
   and generation, even on a Coder host.
   Keep the topic with its MR. Report failed access or a spend stop and
   continue independent work. Keep static instruction checks local.
-- Own routine conflicts and CI repairs. Return the branch, commit, MR,
-  tested revision, evidence, any gaps, next action and checkout status.
-  Identify unpushed commits and any pending Buddy or review work.
+- Own routine conflicts and CI repairs while assigned. When only remote CI,
+  review or the merge train remains, hand back promptly. Report the branch,
+  MR, pushed and tested SHAs, evidence, checkout status, pending jobs and
+  next action. Flag local changes, unpushed commits and any process that can
+  still use the checkout or push to the branch. Leave MR watches to the
+  coordinator.
 
 ## Reuse
 
-The coordinator checks the artifact and records the handoff. Keep ownership
-while a writer or pending job can still change the checkout or branch.
-Once the checkout is safe to reuse, remove only your own reservation entry
-and empty directory. Keep the project record. Let the worker stop on idle.
-When resuming, verify the same checkout and current head before writing.
+On `dew-team`, verify the remote head against the handoff and record the
+owner, evidence and remaining checks. Keep the MR watch on the coordinator
+so a CI event wakes it even when the worker has stopped.
+
+Release the worker as soon as the assignment ends with a clean checkout,
+all work pushed and no process left that needs the checkout or can write
+the branch. This includes checking for Cloud Buddy fixes still in flight.
+Remote checks, review and train waits alone take no worker. Remove only your
+own reservation entry and empty directory. Reuse the worker for unrelated
+work or let it stop on idle.
+
+When an event needs a code change, check the current MR head, existing
+fixers and branch owner first. Reserve an available worker before resuming.
+Prefer the original worker when free. Otherwise pass the recorded handoff to
+one new writer after confirming the prior writer has finished. If all workers
+are busy, record the repair for the next free worker. Preserve release holds.
