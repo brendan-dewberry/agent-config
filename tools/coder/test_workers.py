@@ -114,6 +114,8 @@ class SlotTest(unittest.TestCase):
         self.assertFalse(tree.exists())
         self.assertTrue(all(t.exists() for t in trees[1:]))
         entry = self.invoke("bind", "c"*24, host, "1", "trial", host=host, cwd=trees[1])
+        # Unused slots can close while GitLab is offline. Used ones cannot.
+        (self.home / "origin").rename(self.home / "offline")
         self.invoke("cleanup", entry["id"], entry["start"], "--unused", host=host)
         self.assertTrue(self.root.exists())
         # A crash after Git removes the checkout must not strand its slot.

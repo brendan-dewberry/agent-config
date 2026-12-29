@@ -153,7 +153,9 @@ def worker(args):
                 (args.unused and branch == entry["initial_branch"]), "Branch changed")
         if args.unused:
             require(head == entry["start"], "Used worktree requires a pushed branch")
-            git("fetch", "--no-write-fetch-head", "origin", "refs/heads/main:refs/remotes/origin/main")
+            # The unchanged starting commit must remain in the primary repo.
+            # Fetching the entire monorepo here can time out on fresh snapshots.
+            git("merge-base", "--is-ancestor", head, "refs/heads/main")
             git("merge-base", "--is-ancestor", head, "refs/remotes/origin/main")
         else:
             ref = "refs/heads/" + branch

@@ -12,7 +12,8 @@ branch across all hosts. Routine CI waits use no slot.
    whole-host claims. An empty reservation list alone proves nothing about
    availability. Resolve the host in `t3_environment_links`, check pressure,
    current threads including delegates and the T3 project at the primary
-   checkout. Verify the selected subscription. For missing access, see the
+   checkout. Prefer an idle host before filling a second slot. Stagger
+   checkout creation on a busy disk. Verify the selected subscription. For missing access, see the
    [setup guide](../../../tools/coder/README.md#implementation-workers).
 2. Before using a host, reconcile its physical inventory with reservations.
    Get `workers reconcile` on the host via a shared, read-only maintenance
@@ -25,14 +26,22 @@ branch across all hosts. Routine CI waits use no slot.
    coordinator thread and absolute project record path. Save the returned
    id and slot. The [CLI](../../../tools/coder/workers) serializes claims
    and rejects duplicate branches. Reserve before launching, even on retries.
-4. Use `delegate_task` with that environment and project, selected model
-   and `isolation: "worktree"`. T3 alone prepares the checkout. Include
-   the id, slot, host, config revision, expected branch, base, evidence,
-   Cloud Buddy topic and authority in the brief. The worker cannot read
-   dew-team's disk. Record the returned task with `workers attach ID TASK`
-   and the link in the project record. Follow T3's completion instructions.
-   If dispatch fails, verify whether a tree or task exists before release.
-   Never fall back to writing in the shared checkout.
+4. T3 rejects worktree isolation on a cross-machine delegation. Send
+   a shared `delegate_task` to the numbered worker's environment and
+   primary project to dispatch the assignment. Authorize the dispatcher
+   to start the local implementation child. Include the provider and model,
+   id, slot, host, config revision, branch, base, evidence, Cloud Buddy
+   topic and authority. The worker cannot read dew-team's disk.
+   Run `workers attach ID TASK` with the returned remote task id.
+   Record the task and child links in the project record.
+5. The dispatcher keeps the primary checkout read-only. Check
+   `workers reconcile` for capacity and unexpected worktrees. Use
+   `delegate_task` locally on that worker with `isolation: "worktree"`,
+   omitting the environment id. Pass the reservation and implementation
+   brief to exactly one child. Only T3 prepares a checkout. Follow T3's
+   completion instructions and return the child's evidence. If dispatch
+   fails at either step, verify whether a tree or task exists before
+   release. Never fall back to writing in the shared checkout.
 
 ## On the worker
 
@@ -47,8 +56,8 @@ branch across all hosts. Routine CI waits use no slot.
   local commits and current remote base. For an existing branch reconcile
   the remote head with local work first. T3 may generate a branch name.
   Fetch the base as directed in the Redo rules. Confirm the intended topic
-  and base before editing. Preserve unexpected
-  work and return any mismatch to the coordinator. No shared Git config
+  and base before editing. Preserve unexpected work and report any
+  mismatch to the coordinator. No shared Git config
   changes, global cleanup, or switches in another checkout.
 - Follow [Keep it local](../../../playbooks/product-development.md#keep-it-local).
   Use Cloud Buddy for all application checks. Include the assignment id in
@@ -73,8 +82,9 @@ including a Buddy fix, still needs the checkout or can write the branch.
    maintenance task outside the linked checkout. This removes only the
    registered clean tree after verifying its branch and live remote SHA.
    If interrupted after removal, retry with the same id and SHA.
-   For a never-used tree only, `--unused` requires its original HEAD on
-   main. It leaves the branch intact. Never force removal.
+   For a never-used tree only, `--unused` requires the original HEAD in
+   both local main and the last fetched origin/main. It leaves the branch
+   intact. Never force removal.
 2. Check the returned id, path and SHA against the project record. Run
    `workers release ID EVIDENCE` on dew-team with the cleanup proof, or
    the verified absence of any checkout and writer after failed dispatch.
