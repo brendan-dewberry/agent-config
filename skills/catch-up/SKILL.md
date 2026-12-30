@@ -7,7 +7,8 @@ description: Catch Brendan up on what changed and every decision waiting on him,
 
 Brendan remembers his last message and nothing after it. Tell him what changed
 since then and lay out every call waiting on him, so he can make each one from
-this message alone. Keep the turn read-only.
+this message alone. Keep the turn read-only, except to start a fix that passes
+the found-bug test below.
 
 ## Gather
 
@@ -27,8 +28,11 @@ this message alone. Keep the turn read-only.
   names what clears the hold, such as screenshots or another engineer.
 - A decision is a call only Brendan can make: a product choice, an approval,
   an irreversible step, access you lack. Do work you can do yourself instead of
-  listing it. Carry forward decisions still open from before his last message,
-  and never invent one to fill the message.
+  listing it. "Should I fix this bug?" is a decision only when the bug fails
+  the rulebook's [found-bug test](../../instructions/AGENTS.md#autonomy). Name
+  the condition that failed. Otherwise start the fix, or as a worker hand it to
+  your coordinator, and report it as work. Carry forward decisions still open
+  from before his last message, and never invent one to fill the message.
 
 ## Write
 

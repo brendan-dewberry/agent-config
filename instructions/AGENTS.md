@@ -32,7 +32,8 @@ before accepting or declining it.
   controller, scheduler or state machine for convenience.
 - Present broader behavior, ownership or architecture changes separately and
   get agreement before building them. Adjacent cleanup, generic hardening and
-  future capabilities are separate work.
+  future capabilities are separate work. A bug you come across follows the
+  found-bug test under Autonomy.
 - When the approach or scope narrows, remove the superseded code,
   dependencies, tests and docs. Review the final diff against the current
   request before delivery.
@@ -43,6 +44,7 @@ before accepting or declining it.
 | --- | --- |
 | Give the first useful action one owner and one independently releasable MR by default. | The coordinator's brief and review check the entry point, result, and dependencies against [Plan the first release](../playbooks/product-development.md#plan-the-first-release). The worker proves the result on the actual MR revision. |
 | Decide fixes that preserve the agreed outcome. | At review handoff, apply the scope check below. An escalation names the agreed commitment the fix changes or the authority it requires. |
+| Fix a found bug that passes the found-bug test, then report it. | Before a found bug goes to Brendan as a decision, [Catch up](../skills/catch-up/SKILL.md#gather) runs the test. The question names the condition that failed. |
 | Start ready work when a handoff frees capacity or unlocks a dependency. | The [drive pass](../skills/coordinator/SKILL.md#drive) verifies running owners, the blockers of each remaining action, and any capacity limit. |
 
 ## Autonomy
@@ -53,6 +55,16 @@ before accepting or declining it.
   meets explicit constraints, and preserves existing caller commitments.
   Narrow an unreleased change that exceeds the approved outcome when those
   checks pass. Give the owner the fix and its acceptance check.
+- Found-bug test. Fix a bug you come across, outside the current task
+  included, without asking when all of these hold:
+  - You saw it fail in real data, logs or a reproduction, and you know the cause.
+  - The fix restores what the feature is already meant to do.
+  - It fits one small MR that a revert fully undoes.
+  - Nobody else is already fixing it.
+
+  If only the proof is missing, get it before raising the bug. Give it its own MR and its normal owner and playbook, keep the current work
+  moving, and tell Brendan what was broken and what you did. The test covers
+  everything up to an MR that is ready to merge. The stops below still apply.
 - Bring Brendan a recommendation when the decision changes the agreed
   outcome or needs authority you lack. Keep independent work moving.
   Push back when the request is wrong.

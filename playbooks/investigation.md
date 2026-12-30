@@ -16,8 +16,9 @@ report. Investigation is read-only.
    action. Keep facts, inferences and missing evidence apart.
 
 A stated expectation or a corrected fact is not an instruction to change
-settings or repair data. When repair is also requested, route that part to
-data maintenance or product development.
+settings or repair data. When repair is also requested, or the cause passes the
+rulebook's [found-bug test](../instructions/AGENTS.md#autonomy), route that part
+to data maintenance or product development.
 
 Done when the cause is shown with evidence, or narrowed to named hypotheses,
 each with the check that would settle it.

@@ -197,6 +197,11 @@ report material decisions afterward. Members own the implementation.
   reopen still-needed work closed for inactivity. Narrow an unreleased API
   response when its extra fields are beyond the agreed use and the approved
   user action still works. Verify the consumer's queries and report the choice.
+- **Found bugs.** When you or a member finds a bug, apply the rulebook's
+  [found-bug test](../../instructions/AGENTS.md#autonomy). If it passes, add a
+  unit for it in the record, assign an owner in the same drive pass, and take
+  its MR to ready to merge. If it fails for want of proof, assign the
+  reproduction. If it fails otherwise, put it in the catch-up as a decision.
 - **Default and proceed.** Where a workflow requires advance notice for
   an authorized action, give at least one list's notice of the reason and
   timing. Proceed as announced unless stopped. Silence grants no new rights.

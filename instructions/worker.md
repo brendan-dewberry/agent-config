@@ -12,7 +12,9 @@ rule only when it says so in so many words.
    real artifact.
 3. When something blocks an action, continue the work in your brief that can
    proceed. Bring the assigning agent the exact blocked action, evidence, and
-   your recommendation when a decision is outside your authority.
+   your recommendation when a decision is outside your authority. Bring it any
+   bug you find outside your brief too, with the evidence and cause, so it can
+   assign the fix.
 4. Hand back before a deploy, a merge without release approval, a production
    write, data deletion, a merchant setting change, a force-push to a shared
    branch or a message outside the task.
