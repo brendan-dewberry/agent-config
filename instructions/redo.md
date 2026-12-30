@@ -46,15 +46,17 @@ existing checkouts and uncommitted work.
 
 ## MR descriptions
 
-- Keep descriptions concise: one or two short paragraphs on the problem and
-  the resulting behavior, then a brief validation note. Aim for about 100 words
-  on a straightforward change, and add detail only for a meaningful risk or
-  tradeoff.
+- Aim for about 100 words on a straightforward change. Add detail for a
+  meaningful risk or tradeoff.
 - Leave out conversational history, file-by-file summaries, exhaustive test
   lists and unchanged behavior. Include ticket links and material validation
   limits.
 - Keep generated HTML walkthroughs, such as `output/<task>/walkthrough.html`,
   as local review artifacts, out of commits and MR diffs.
+
+| Rule | What checks it |
+| --- | --- |
+| For a behavior change, show one concrete action or input and what happens before and after. Include the command for a CLI change. Put the main validation result in the description. | Read the saved description by itself. Identify the original problem, the new result, and the evidence that the change works. |
 
 ## UI copy checks
 
