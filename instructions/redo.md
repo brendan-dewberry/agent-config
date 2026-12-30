@@ -56,6 +56,12 @@ existing checkouts and uncommitted work.
 - Keep generated HTML walkthroughs, such as `output/<task>/walkthrough.html`,
   as local review artifacts, out of commits and MR diffs.
 
+## UI copy checks
+
+| Rule | What checks it |
+| --- | --- |
+| When moving or rewrapping merchant UI copy, localize static Redo labels in the destination component. Keep merchant-supplied names as given. Use the Redo `internationalization` skill. | ReDONT's `untranslated-ui-copy` rule checks changed JSX, and `bazel run i18n` regenerates the catalogs. |
+
 ## Public API first
 
 - Expose new functionality through the public API (`redo/public/v3`) instead
