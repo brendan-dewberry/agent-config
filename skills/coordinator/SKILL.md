@@ -31,8 +31,8 @@ approval gate of its own. What a coordinator may decide is under Decide.
    resume from the record alone, so keep it current:
    - The outcome and its finish line, as a check that can fail.
    - Brendan's decisions, dated.
-   - Each unit: owner, model, host, run, thread or MR ids, state, evidence and
-     next action.
+   - Each unit: owner, model, host, run, thread or MR ids, state, evidence,
+     next action and the specific dependency that gates it.
    - Open questions for Brendan.
    - The wake: how the coordinator checks back in.
 4. For product work, use [Plan the first release](../../playbooks/product-development.md#plan-the-first-release)
@@ -70,7 +70,8 @@ Every brief carries:
 - The outcome and the unit's finish line. For product work, name the action,
   real entry point, expected result, and any required rollout dependency.
 - The files or area it owns, with checkout, branch and base.
-- The settled decisions and contracts it follows, and its dependencies.
+- The settled contract, what each dependency blocks, and what can run now.
+- The implementation choices the member owns and any actions that need approval.
 - Starting evidence and links.
 - The workflow, environment and runtime, plus the playbook rules that apply,
   because cloud agents cannot read Brendan's files.
@@ -138,20 +139,29 @@ doesn't prove anyone is working on it.
 
 ## Drive
 
-You own the outcome, so quiet work is yours to move, not only stuck work.
-Run a drive pass at every wake and before every list:
+Run a drive pass at kickoff, on every handoff or wake, after a decision, and
+before a catch-up.
 
-1. For each unit, write its next action, its owner and when it is due in the
-   record. Read the artifact for it: run, MR, pipeline, threads.
-2. Act on every unit that has no owner, is past due, or waits on something
-   you can clear. Follow "Merge conflicts" for a conflicted MR. A red job
-   gets a retry or a fix round, a Bugbot-ready head gets
-   `bugbot run`, open review threads go back to the owner, a clean green MR
-   gets checked against its release checks.
-3. An MR or run with no activity for 3 days gets an action today: a nudge, a
-   fresh run, a default (below), or a close. Activity resets its clock.
-4. The pass is done when every unit has an owner and a due time in the future,
-   or sits on the list as Brendan's call.
+1. Verify each unit against its run, MR, pipeline and review. In the record,
+   write the next action, owner, and what would unblock that action. Check the
+   unit's finish line when a run completes. Reconcile its writer, checkout and
+   reservation before reusing a numbered worker slot.
+2. Find work that can run now. A dependency gates the action that needs it.
+   For example, a field release can gate a live preview while its consumer
+   works against a verified contract. Recover failed checks, route review
+   findings, run Bugbot on a ready head, and check release gates on green
+   heads in the same pass. Follow "Merge conflicts" for a conflicted MR.
+3. Start or resume the highest-priority ready actions within worker capacity.
+   Keep one writer per branch or shared file. Resume the original owner when
+   their checkout and context fit. Record the actual run and its acceptance
+   check. If a ready action lacks capacity, record which open slot or handoff
+   should start it.
+4. The pass is done when each ready action has an active owner or a recorded
+   capacity limit, and each blocked action has a specific dependency,
+   approval, or next event to check.
+
+Use three days of inactivity as the backstop for taking action on an MR or
+run. Work that becomes ready on a handoff moves in that pass.
 
 ## Decide
 

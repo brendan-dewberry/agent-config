@@ -43,6 +43,7 @@ before accepting or declining it.
 | --- | --- |
 | Give the first useful action one owner and one independently releasable MR by default. | The coordinator's brief and review check the entry point, result, and dependencies against [Plan the first release](../playbooks/product-development.md#plan-the-first-release). The worker proves the result on the actual MR revision. |
 | Decide fixes that preserve the agreed outcome. | At review handoff, apply the scope check below. An escalation names the agreed commitment the fix changes or the authority it requires. |
+| Start ready work when a handoff frees capacity or unlocks a dependency. | The [drive pass](../skills/coordinator/SKILL.md#drive) verifies running owners, the blockers of each remaining action, and any capacity limit. |
 
 ## Autonomy
 
