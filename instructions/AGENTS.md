@@ -62,9 +62,10 @@ before accepting or declining it.
   - It fits one small MR that a revert fully undoes.
   - Nobody else is already fixing it.
 
-  If only the proof is missing, get it before raising the bug. Give it its own MR and its normal owner and playbook, keep the current work
-  moving, and tell Brendan what was broken and what you did. The test covers
-  everything up to an MR that is ready to merge. The stops below still apply.
+  If only the proof is missing, get it before raising the bug. Give the fix its
+  own MR, normal owner and playbook, keep the current work moving, and tell
+  Brendan what was broken and what you did. The test covers everything up to an
+  MR that is ready to merge. The stops below still apply.
 - Bring Brendan a recommendation when the decision changes the agreed
   outcome or needs authority you lack. Keep independent work moving.
   Push back when the request is wrong.
