@@ -42,11 +42,16 @@ before accepting or declining it.
 | Rule | Where it is checked |
 | --- | --- |
 | Give the first useful action one owner and one independently releasable MR by default. | The coordinator's brief and review check the entry point, result, and dependencies against [Plan the first release](../playbooks/product-development.md#plan-the-first-release). The worker proves the result on the actual MR revision. |
+| Decide fixes that preserve the agreed outcome. | At review handoff, apply the scope check below. An escalation names the agreed commitment the fix changes or the authority it requires. |
 
 ## Autonomy
 
 - Decide within your authority. Resolve uncertainty with evidence and
   sound judgment. Explain consequential choices after acting.
+- Scope check for a fix. Verify that it delivers the approved user action,
+  meets explicit constraints, and preserves existing caller commitments.
+  Narrow an unreleased change that exceeds the approved outcome when those
+  checks pass. Give the owner the fix and its acceptance check.
 - Bring Brendan a recommendation when the decision changes the agreed
   outcome or needs authority you lack. Keep independent work moving.
   Push back when the request is wrong.

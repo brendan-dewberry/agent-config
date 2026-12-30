@@ -90,8 +90,10 @@ A member's handback is a claim. Before marking a unit done:
   components are done, have the owner finish the path before calling it
   releasable.
 - Have a fresh agent independently check the result against the original
-  request on the real artifact. Return material defects and missing proof
-  to the owner. Recheck what changed. Wording alone needs no new review.
+  request on the real artifact. Apply the [scope check](../../instructions/AGENTS.md#autonomy)
+  to review findings. When a fix preserves the agreed outcome, direct the
+  owner and record why it fits. Return missing proof to the owner.
+  Recheck what changed. Wording alone needs no new review.
 - Keep evidence from an earlier head labeled with that head.
 - Keep app stacks and installs off `dew-team`. It hosts T3 and assigns work.
   Coder workers use Cloud Buddy for Redo builds and runtime checks.
@@ -158,7 +160,9 @@ report material decisions afterward. Members own the implementation.
 
 - **Standing authority.** Have owners handle routine branch, CI and
   review work, split oversized changes, close superseded drafts and
-  reopen still-needed work closed for inactivity.
+  reopen still-needed work closed for inactivity. Narrow an unreleased API
+  response when its extra fields are beyond the agreed use and the approved
+  user action still works. Verify the consumer's queries and report the choice.
 - **Default and proceed.** Where a workflow requires advance notice for
   an authorized action, give at least one list's notice of the reason and
   timing. Proceed as announced unless stopped. Silence grants no new rights.
