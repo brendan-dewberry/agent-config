@@ -46,7 +46,8 @@ assignments and separately selected Cloud Buddy models unchanged.
    to start the local implementation child. Verify the claim is active in
    `workers status` on dew-team and include that one reservation in the
    brief. Include the provider and model, config revision, base, evidence,
-   Cloud Buddy topic and authority. Point to the numbered worker exception
+   validation plan and authority. Supply a Cloud Buddy topic when needed.
+   Point to the numbered worker exception
    in [Brendan's Redo rules](../../../instructions/redo.md#numbered-coder-workers).
    Run `workers attach ID TASK` with the returned remote task id.
    Record the task and child links in the project record.
@@ -94,9 +95,10 @@ The assignment grants no extra release or other permissions.
   mismatch to the coordinator. No shared Git config
   changes, global cleanup, or switches in another checkout.
 - Follow [Keep it local](../../../playbooks/product-development.md#keep-it-local).
-  Use Cloud Buddy for all application checks. Include the assignment id in
-  its topic because topic state is shared across worktrees. Keep Git hooks
-  intact. If validation is unavailable, report the gap without running Bazel.
+  Use the [numbered worker validation rules](../../../playbooks/references/validation-and-data.md#validation-on-numbered-coder-workers)
+  for formatting, static checks and CI evidence. When Cloud Buddy is needed,
+  include the assignment id in its topic because topic state is shared across
+  worktrees. Keep Git hooks intact. Report any check you cannot run.
 - Checkpoint cohesive changes on the task branch and push recoverable work
   early under the usual validation and review rules. Only pushed commits
   are recoverable from GitLab. Never assume a restarted worker preserved

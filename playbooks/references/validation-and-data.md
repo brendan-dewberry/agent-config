@@ -9,6 +9,27 @@ bounded queries below can run locally.
 
 Brendan's additions follow.
 
+## Validation on numbered Coder workers
+
+Choose a check that directly proves the intended result. On `dew-01` through
+`dew-05`, run dependency-free static checks locally. For example, use
+`git diff --check`, shell syntax checks, or a short standard-library script
+that checks the actual diff or generated files.
+
+For changed-file formatting, run Redo's existing
+`bash tools/lint/fast-lint.sh --check -- <paths>` from the assigned checkout.
+Pass only the changed paths. The command also runs the applicable static
+lint checks and can populate the repo's pinned tool cache. To apply fixes,
+use `--fix` on files you own and review the resulting diff. If a check
+needs a missing application dependency or Bazel, run it in Cloud.
+
+Reuse GitLab CI evidence when the required job or test ran on the current
+candidate and covers the change. Use Cloud Buddy for required pre-push
+checks beyond the local checks above, missing CI evidence, and runtime
+proof that needs its own environment. Verify the actual job or test result.
+Record the command or CI job, tested revision, result and any remaining
+check. Keep Git hooks and all required checks, reviews and release gates.
+
 ## Cloud Buddy
 
 - For local implementation, start or reuse the buddy when code needs Cloud

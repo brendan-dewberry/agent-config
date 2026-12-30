@@ -67,15 +67,14 @@ Done when RMR Lead has the run and this thread handles its events through the
 ## Keep it local
 
 The assigned implementer owns the checkout. Use the active Redo checkout's
-`.agents/skills/rmr-engineer/SKILL.md`, its `cloud-buddy` skill for every
-build, test and runtime check, and its `architecture-review` skill for the
-plan and the implementation walkthrough. Keep the walkthrough local unless
-Brendan asks to publish it.
+`.agents/skills/rmr-engineer/SKILL.md` and its `architecture-review` skill for
+the plan and the implementation walkthrough. Keep the walkthrough local
+unless Brendan asks to publish it.
 
 - If the active branch predates the skill, read it and its references from a
   freshly fetched `origin/main` with read-only Git. Keep the task's checkout,
   branch and environment.
-- Brendan's Cloud Buddy and environment rules are in
+- Choose local, CI or Cloud Buddy checks and the environment using
   [validation and data](references/validation-and-data.md).
 - While a branch is shared, merge only and never force-push: fetch and merge
   remote commits first. `buddy.sh push` uses `--force-with-lease`, so on a

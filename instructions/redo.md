@@ -9,10 +9,10 @@ Route each task with the rulebook (`~/.agents/AGENTS.md`) and its playbooks in
   access. Follow `~/.agents/playbooks/data-maintenance.md` for local checks
   and execution.
 - For other work, run all Bazel commands, builds, type checks, lint, generation,
-  dependency installation and application tests in Cloud, including quick
-  checks. Use the repository's `cloud-buddy` skill and reuse its VM. Never
-  fall back to local builds or `/validate`'s local Bazel launcher for Cloud
-  work. Docs, skills and config that need only static checks stay local.
+  application dependency installation and application tests in Cloud. Use the
+  [validation playbook](../playbooks/references/validation-and-data.md) to select
+  evidence and decide when Cloud Buddy is needed. Docs, skills and config that
+  need only static checks stay local.
 - Local, bounded, read-only Waypoint queries through `psql` can supply
   database evidence; the commands are in
   `~/.agents/playbooks/references/validation-and-data.md`. PGMask access alone
@@ -34,6 +34,9 @@ worktree, up to four per host plus the maintenance checkout. Follow
 before writing. Keep the standard rule everywhere else. Never run local
 Bazel or Bazelisk on these workers, including through wrappers or absolute
 paths. Preserve Git hooks. If a hook needs Bazel, stop and report it.
+
+Use the [numbered worker validation rules](../playbooks/references/validation-and-data.md#validation-on-numbered-coder-workers)
+for changed-file formatting, standalone static checks and CI evidence.
 
 ## New worktrees and checkouts
 
