@@ -30,3 +30,25 @@ rule only when it says so in so many words.
    If your brief covers only one layer of the first usable action, tell the
    assigning agent what still needs to work together. Keep drafts and
    walkthroughs labeled as partial until the real path works.
+
+## Redo validation
+
+For Redo implementation, record the [validation tier](../playbooks/references/validation-and-data.md#validation-tiers),
+the failure it covers and the expected result before editing. When Cloud
+Buddy is needed, follow the [sequence and timing](../playbooks/references/validation-and-data.md#cloud-buddy).
+Include these details in the existing brief and candidate request.
+
+- Branch, full SHA, comparison base, runtime, permitted fixtures and setup.
+- Exact targets, commands and spec filters. Name the tests that must run,
+  the expected output or readback and the failure that each case detects.
+- For UI, give the entry point, actions, states, viewport sizes and
+  screenshots or recording to attach. Identify any mocked inputs.
+- Ask for the first failure promptly, the tested SHA, logs, test counts,
+  observed results, skipped checks and artifacts. State fix permissions
+  and when to report a blocker. Keep mandatory checks in the request.
+
+When only remote work remains, send the coordinator the pushed SHA, run
+link, topic and host, submission time, last result, outstanding checks and
+next wake. Identify any writer or step that still needs this checkout,
+including final verification. Confirm how the coordinator will get the
+result before ending your watch. Follow the assigned cleanup procedure.

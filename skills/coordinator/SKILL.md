@@ -75,6 +75,9 @@ Every brief carries:
 - Starting evidence and links.
 - The workflow, environment and runtime, plus the playbook rules that apply,
   because cloud agents cannot read Brendan's files.
+- For Coder implementation in Redo, name the risk and acceptance case. Have the
+  owner select the [validation tier](../../playbooks/references/validation-and-data.md#validation-tiers)
+  and prepare the [worker brief](../../instructions/worker.md#redo-validation).
 - What to hand back, and when, and that questions come to the coordinator.
 
 An RMR Lead brief follows the `rmr-factory` skill: it names the ticket or the
@@ -98,6 +101,27 @@ A member's handback is a claim. Before marking a unit done:
 - Keep evidence from an earlier head labeled with that head.
 - Keep app stacks and installs off `dew-team`. It hosts T3 and assigns work.
   Coder workers use Cloud Buddy for Redo builds and runtime checks.
+
+## Remote validation handoff
+
+For a Coder assignment, agree on the completion signal in the brief.
+When only Cloud, CI or review remains, take over the wait.
+
+1. Verify the pushed head. Record the branch, SHA, tier, pending checks,
+   Work or pipeline link, Buddy host and topic if used, submission time,
+   latest progress, owner and next wake. Confirm a T3 MR watch for CI and
+   review. For Buddy, verify a separate completion signal or arrange a
+   bounded check of the Work using [validation timing](../../playbooks/references/validation-and-data.md#validation-timing).
+   If the host cannot wake you for Buddy, keep the worker's watch until
+   it reports. A GitLab event cannot report a Buddy result.
+2. As soon as the handoff is recoverable, use [Reuse](references/coder-workers.md#reuse)
+   to clean up, release and dispatch the next ready assignment. Keep the
+   reservation while a writer can push, a checkout is still needed or
+   recovery is uncertain. Record the reason and revisit it at the next wake.
+3. On completion, match the tested revision and base to the current MR.
+   Verify the evidence and close only covered checks. Route failures or
+   missing proof to one owner with the failing case, logs and current head.
+   Collect elapsed times and retries in the project record.
 
 ## Keep it moving
 
