@@ -17,18 +17,20 @@ Trace it from the real entry point to the visible or stored result. In Redo,
 identify the data owner and reuse the existing API and permissions where they
 fit. Follow the repository's design and review requirements.
 
-Keep the entry point, behavior, and proof for that action with one owner in
-one MR by default. Cut optional features before splitting the path across
-MRs. For example, one Billing MR can open the table, submit the two default
-rates for one approval, and show the saved values after reopen. More rate
-scopes and richer previews can follow.
+Keep the MR small by narrowing the workflow. When a user action needs
+both UI and server changes, give one owner the entry point, save, required
+approval, and readback in one MR. For Billing, start with the two default
+rates and one approval. Center overrides, currency editing, and richer
+previews can follow in later releases.
 
-Before splitting, name what each MR delivers when applied to current
-`main`. Split when each part provides useful behavior on its own or when
-compatibility requires a staged rollout. For a prerequisite such as an
-additive schema change, explain the order, prove old callers still work,
-and track the first consumer. Keep experiments and intermediate drafts
-available for feedback. Count the agreed outcome when its real path works.
+Split by independently releasable outcomes. Before splitting, name what
+each MR delivers when applied to current `main`. An invoice display fix
+can ship through the existing invoice screen, and a server fix can ship
+through its existing callers. If compatibility requires a staged
+prerequisite such as an additive schema change, explain the order, prove
+old callers still work, and track the first consumer. Keep experiments
+and intermediate drafts available for feedback. Count the agreed outcome
+when its real path works.
 
 ## 2. Choose the owner
 
