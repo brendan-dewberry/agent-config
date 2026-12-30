@@ -23,3 +23,7 @@ rule only when it says so in so many words.
    summary is not evidence.
 7. Hand back what changed, where it is (branch, SHA, MR), the evidence, what is
    still open, and the next step.
+8. For product implementation, follow [Plan the first release](../playbooks/product-development.md#plan-the-first-release).
+   If your brief covers only one layer of the first usable action, tell the
+   assigning agent what still needs to work together. Keep drafts and
+   walkthroughs labeled as partial until the real path works.

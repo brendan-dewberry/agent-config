@@ -37,6 +37,12 @@ before accepting or declining it.
   dependencies, tests and docs. Review the final diff against the current
   request before delivery.
 
+### Delivery rules
+
+| Rule | Where it is checked |
+| --- | --- |
+| Give the first useful action one owner and one independently releasable MR by default. | The coordinator's brief and review check the entry point, result, and dependencies against [Plan the first release](../playbooks/product-development.md#plan-the-first-release). The worker proves the result on the actual MR revision. |
+
 ## Autonomy
 
 - Decide within your authority. Resolve uncertainty with evidence and

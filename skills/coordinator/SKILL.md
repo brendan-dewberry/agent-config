@@ -35,8 +35,9 @@ approval gate of its own. What a coordinator may decide is under Decide.
      next action.
    - Open questions for Brendan.
    - The wake: how the coordinator checks back in.
-4. Follow `~/.agents/playbooks/product-development.md` for product work.
-   Settle shared contracts before dependent work starts.
+4. For product work, use [Plan the first release](../../playbooks/product-development.md#plan-the-first-release)
+   before assigning owners. If two proposed units have to land together for
+   a user to finish the first action, give that action to one owner.
 
 ## Choose members
 
@@ -49,7 +50,9 @@ approval gate of its own. What a coordinator may decide is under Decide.
 | A workstream Brendan wants to steer himself | A separate T3 thread, when he asks for one |
 | Work that already has an owner with useful context | That owner |
 
-- Run units in parallel off `main` unless one depends on another's merge.
+- Run independently releasable units in parallel off `main`. Within one
+  release, parallelize research and checks while its owner integrates the
+  changes.
 - Give shared files a single owner. A separate chat does not isolate files.
 - Choose each member's model as the rulebook's Delegate section says.
 - RMR Lead runs only as many members at once as Redo Agents lets one Work run
@@ -64,7 +67,8 @@ Every brief carries:
 - The first line "Read `~/.agents/worker.md` before anything else." An agent
   that cannot read this machine gets worker.md's text instead. RMR Lead's
   briefs carry neither.
-- The outcome and the unit's finish line.
+- The outcome and the unit's finish line. For product work, name the action,
+  real entry point, expected result, and any required rollout dependency.
 - The files or area it owns, with checkout, branch and base.
 - The settled decisions and contracts it follows, and its dependencies.
 - Starting evidence and links.
@@ -80,6 +84,11 @@ owner and adds no limits Brendan did not ask for.
 A member's handback is a claim. Before marking a unit done:
 
 - Read its diff, MR, pipeline and open threads yourself.
+- Check the proposed release by applying the first-release test from the
+  product playbook. Verify that the supported entry point reaches the
+  expected result with this change and its landed dependencies. If only
+  components are done, have the owner finish the path before calling it
+  releasable.
 - Have a fresh agent independently check the result against the original
   request on the real artifact. Return material defects and missing proof
   to the owner. Recheck what changed. Wording alone needs no new review.

@@ -10,8 +10,25 @@ proceed. Preserve behavior outside the assignment.
 Bring unresolved product decisions to Brendan with a recommendation.
 Use a mock, walkthrough or the `grilling` skill when it helps him decide.
 
-In Redo, start with the data owner and the public API. Follow the
-repository's design and review requirements.
+### Plan the first release
+
+Start with the smallest useful action a user or existing caller can finish.
+Trace it from the real entry point to the visible or stored result. In Redo,
+identify the data owner and reuse the existing API and permissions where they
+fit. Follow the repository's design and review requirements.
+
+Keep the entry point, behavior, and proof for that action with one owner in
+one MR by default. Cut optional features before splitting the path across
+MRs. For example, one Billing MR can open the table, submit the two default
+rates for one approval, and show the saved values after reopen. More rate
+scopes and richer previews can follow.
+
+Before splitting, name what each MR delivers when applied to current
+`main`. Split when each part provides useful behavior on its own or when
+compatibility requires a staged rollout. For a prerequisite such as an
+additive schema change, explain the order, prove old callers still work,
+and track the first consumer. Keep experiments and intermediate drafts
+available for feedback. Count the agreed outcome when its real path works.
 
 ## 2. Choose the owner
 
@@ -72,6 +89,10 @@ Brendan asks to publish it.
 
 This applies to every MR Brendan reviews, local or from RMR Lead's team.
 
+- Run the shortest complete scenario for the agreed outcome on the MR's
+  revision. Start at the real entry point and verify the result. For a save,
+  confirm the persisted value after a reload or readback, including approval
+  when the flow requires it. Keep required checks and review gates.
 - Put the validation results and evidence on the MR before handing it off for
   review. For visible UI, upload inspected screenshots or a short recording,
   with before and after captures of the same input when they help, and label
