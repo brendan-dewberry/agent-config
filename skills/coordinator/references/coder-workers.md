@@ -3,7 +3,8 @@
 Only `dew-team` assigns the numbered pool. Each of `dew-01` through
 `dew-05` has one maintenance checkout at `/home/coder/project` and
 up to four linked T3 worktrees for implementation. Keep one writer per
-branch across all hosts. Routine CI waits use no slot.
+branch across all hosts. A task keeps its slot until its head is
+validated, then releases it while waiting on a merge or a person.
 
 ## Provider
 
@@ -103,10 +104,13 @@ The assignment grants no extra release or other permissions.
   early under the usual validation and review rules. Only pushed commits
   are recoverable from GitLab. Never assume a restarted worker preserved
   the tree. Keep the normal stop and pause rules.
-- Own routine conflicts and CI fixes while assigned. Hand back the id,
-  path, branch, MR, pushed and tested SHAs, evidence, status including
-  ignored files, remaining checks, possible writers and next action. Leave
-  MR watches to dew-team. When only remote checks or review remain, finish.
+- Hold the slot until the current head is validated: its pipeline passed
+  and Bugbot reviewed it with no unresolved finding. Wait on the pipeline
+  with `wait-pipeline` and fix conflicts, CI failures and Bugbot findings
+  in the same tree. Leave the T3 MR watch to dew-team. Finish when only a
+  merge, a person's approval or a decision outside the task remains, then
+  hand back the id, path, branch, MR, pushed and validated SHAs, evidence,
+  status including ignored files, possible writers and next action.
 
 ## Reuse
 
