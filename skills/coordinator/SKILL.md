@@ -182,7 +182,8 @@ before a catch-up.
    should start it.
 4. The pass is done when each ready action has an active owner or a recorded
    capacity limit, and each blocked action has a specific dependency,
-   approval, or next event to check.
+   approval, or next event to check. An action blocked on Brendan also has a
+   question card asked, per [Report](#report).
 
 Use three days of inactivity as the backstop for taking action on an MR or
 run. Work that becomes ready on a handoff moves in that pass.
@@ -221,11 +222,22 @@ it yourself if you can, and tell him at the next list that it is handled.
 
 ## Report
 
-Report with the `catch-up` skill, including its quiet-turn rule. Bring each
-decision to Brendan once, when it first comes up. Repeat open decisions only
+Report with the `catch-up` skill, including its quiet-turn rule.
+
+A decision **blocks** when an MR, a unit or a worker slot cannot move without
+it. Ask a blocking decision with a question card (`AskUserQuestion`), after
+starting the work that does not depend on it and as the last act of the turn,
+so the thread shows as waiting on him. A line in a reply or a list does not
+ask it. Ask again when more work comes to wait on it, and say what now does.
+Name an undecided blocker before starting a unit that stacks on it. A card he
+dismisses or talks past leaves the decision open.
+
+Bring a decision that blocks nothing to Brendan once, when it first comes up,
+and repeat it only
 in a numbered list at 08:00, 12:00 and 16:00 Mountain time, in the format of
 "The list" in the `rmr-factory` skill's `references/arbiter.md`, from a T3
-scheduled task bound to the thread. Each list carries the defaults you will
+scheduled task bound to the thread. Pause one of those tasks only when the
+record holds no open decision. Each list carries the defaults you will
 act on, and the 16:00 list adds a "Done without you" line: what you decided
 or cleared since the last 16:00 list, so Brendan can audit it after the fact.
 The project ends when its finish line is
