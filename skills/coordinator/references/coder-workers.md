@@ -147,13 +147,19 @@ The assignment grants no extra release or other permissions.
   early under the usual validation and review rules. Only pushed commits
   are recoverable from GitLab. Never assume a restarted worker preserved
   the tree. Keep the normal stop and pause rules.
-- Hold the slot until the current head is validated: its pipeline passed
-  and Bugbot reviewed it with no unresolved finding. Wait on the pipeline
-  with `wait-pipeline` and fix conflicts, CI failures and Bugbot findings
-  in the same tree. Leave the T3 MR watch to dew-team. Finish when only a
-  merge, a person's approval or a decision outside the task remains, then
-  hand back the id, path, branch, MR, pushed and validated SHAs, evidence,
-  status including ignored files, possible writers and next action.
+- Hold the slot while implementation or validation needs the checkout.
+  Use `wait-pipeline` and fix conflicts, CI failures and Bugbot findings in
+  the same tree. Hand back when the current head passes its implementation
+  checks, Bugbot has no unresolved finding, and only a merge, approval or
+  decision outside the task remains. If a prerequisite blocks further work,
+  the coordinator can agree to park a pushed checkpoint and finish its
+  remaining checks when work resumes.
+- End local and Cloud Buddy work before handing back. Give the reservation
+  ID, path, branch, MR or stack, full pushed and validated SHAs, check
+  evidence, clean status including ignored files, and any remaining work
+  or writer that needs this checkout. For a parked branch, give the full
+  pushed SHA and pending checks. The coordinator keeps the T3 MR watch
+  and can resume from the pushed branch in another slot if needed.
 
 ## Reuse
 
@@ -182,25 +188,43 @@ including a Buddy fix, still needs the checkout or can write the branch.
    against the remote and last handoff. Reassign a repair to one available
    slot only after the earlier writer has stopped. Keep release holds.
 
-### Factory Butler after merge
+### Factory Butler slot cleanup
 
-The scheduled Butler owns cleanup of idle, merged assignments on dew-01
-through dew-05. A coordinator can still clean up promptly at handoff. The
-Butler skips cleanup already in progress and uses the project record for the
-handoff, any holds, and all branches attached to a reservation. Verify every
-MR still covered by the reservation is merged. Confirm no work is needed from
-the checkout and no local or remote agent can still write the assignment.
-An explicit preservation hold, unexplained worktree or possible writer keeps
-the slot with its coordinator.
+The scheduled Butler reclaims numbered slots on the next pass after a
+verified handback, including while an MR waits for approval or merge. A
+coordinator can still clean up promptly at handoff. Skip cleanup the
+coordinator already owns or has started.
 
-Use one shared maintenance task per reachable host when batching verified
-cleanup. Match each receipt to the reservation, path and full source SHA.
-Run `workers release` only with verified cleanup evidence, then read back the
-closed reservation and record the newly available slot in the Butler and
-project records. If cleanup succeeded in an earlier pass, use the saved
-receipt. A missing checkout on its own leaves the reservation open. Notify
-the coordinator when the slot unblocks its recorded ready work. The
-coordinator assigns the next writer.
+1. Match the reservation, project record, worktree and its T3 writer. Verify
+   the handback for the current full SHA and all branches and MRs covered by
+   the reservation. Confirm the original writer and Cloud Buddy have
+   finished, and that the coordinator and other agents have no pending use
+   of the checkout. A preservation hold, local-only change, uncertain
+   writer or unexplained checkout keeps the slot reserved.
+2. Choose the proof for the bound branch. Use `workers cleanup ID FULL_SHA`
+   for a validated handback before merge or a coordinator-approved parked
+   checkpoint. Verify that the live remote branch tip matches the full
+   handback SHA. For merged cleanup, verify every MR still covered by the
+   reservation merged and use `workers cleanup ID FULL_SHA --merged-mr IID`
+   with the bound MR's full source SHA. The MR proof covers a source branch
+   deleted after merge. The coordinator keeps the MR watch and any release
+   decision.
+3. After two hours without a local edit, commit or checkout-dependent check,
+   review any remaining reservation. When the handback is missing or
+   ambiguous, record the last work, the exact blocker and the coordinator's
+   next action. Ask that coordinator for a handback or preservation reason
+   once per material change. Each preservation hold records a reason, owner
+   and next review time. A missing or elapsed review time calls for a check
+   with the owner. Elapsed time grants no cleanup or hold-release authority.
+4. Recover any saved cleanup receipt before dispatching. Batch eligible
+   reservations in one shared maintenance task per reachable host. Require
+   the registered branch, inode, exact HEAD and clean status including
+   ignored files. Match each receipt to the reservation, path and full
+   source SHA before `workers release`. Read back the closed row and record
+   the released slot and waiting owner in the Butler and project records.
+   A missing checkout on its own leaves the reservation open. Notify the
+   coordinator when the slot unblocks recorded ready work. The coordinator
+   assigns the next writer.
 
 ### Interrupted before bind
 
