@@ -77,16 +77,36 @@ them to the coordinator who owns that work. That coordinator owns the start.
 
 Check the exact `brendan/dew-0N` workspace with authenticated Coder access.
 Start only after Coder confirms it is stopped and the start complies with any
-hold, template requirement and budget. Use `coder start brendan/<worker>` with
-the existing configuration. A pending or in-progress start is already owned.
-One bounded Claude Haiku maintenance delegate on Brendan's linked Mac may use
-its existing Coder login for this check and start if dew-team has no login.
-An unreachable T3 tunnel alone leaves the build state unknown. Preserve
-reservations and report any access gap in the project record.
+hold, template requirement and budget. Record the reason and stopped build ID
+before starting. A pending or in-progress start is already owned.
 
-Read back the new running build ID, confirm T3 answers, and reconcile the
-original checkouts before dispatching or resuming work. A start alone frees
-no reservations. An interrupted branch stays with its recorded sole writer.
+On dew-team, use the shared credential at
+`~/.config/factory-butler/coder-worker-token` and the worker UUIDs in
+`~/.config/factory-butler/coder-worker-ids.json`, keyed by worker name. Read the
+token inside the command and send it in the `Coder-Session-Token` header to
+`https://code.redo.run`. Keep the value out of command arguments and output.
+Use the build endpoints because workspace lookup fails with scoped credentials
+on this Coder version.
+
+1. Read `GET /api/v2/workspaces/<uuid>/builds?limit=1`. Match the build's
+   workspace ID, name and owner to the recorded UUID and `brendan/<worker>`.
+   Confirm the latest build has status `stopped` and transition `stop`.
+2. Recheck that build immediately before starting. Send one
+   `POST /api/v2/workspaces/<uuid>/builds` with `transition: "start"` and
+   `template_version_id` from the stopped build. Leave the existing parameters
+   in place. A budget or template rejection blocks the start. If the request
+   times out or returns a conflict, read the current build before deciding
+   whether another attempt is needed.
+3. Verify the returned build ID is the current running build, confirm T3
+   answers, and reconcile the original checkouts before dispatching or resuming
+   work. A start alone frees no reservations. An interrupted branch stays
+   with its recorded sole writer.
+
+If the shared credential is unavailable, one bounded Claude Haiku maintenance
+delegate on Brendan's linked Mac may use its existing login and
+`coder start brendan/<worker>` after the same eligibility checks. An
+unreachable T3 tunnel alone leaves build state unknown. Preserve reservations
+and record any access gap in the project record.
 
 ## Verify a dispatch
 
