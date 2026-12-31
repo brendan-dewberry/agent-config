@@ -234,3 +234,18 @@ timed wake, release the Factory runs the thread owns, and unwatch its MRs.
 
 Read [host coordination](references/host-coordination.md) when choosing how to
 start members and collect their results on Codex, Claude Code or T3.
+
+### Approval requests
+
+An approval request Brendan asks you to send is two lines per MR, the RMR
+Factory's handoff format:
+
+```text
+*RMR-861 Add return-wide SKU location matching*
+<https://lgtm.redo.builders/mr/86134161/76488|Review MR !76488>
+```
+
+The first line is the ticket id, when there is one, and the MR title without
+`Draft:`. The second is the LGTM link, in the sending tool's link syntax; in a channel, end it with ` · ` and the
+reviewer's mention. Send only those lines: evidence, CI state and merge order
+stay in the MR.
