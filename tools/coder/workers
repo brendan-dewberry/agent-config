@@ -103,6 +103,19 @@ def inventory():
     return paths
 
 
+def verify_merged_head(iid, branch, head):
+    records = json.loads(subprocess.check_output(
+        ["glab", "api", "--hostname", "gitlab.redo.builders",
+         f"projects/6/merge_requests?iids[]={iid}&scope=all&state=merged"],
+        text=True, timeout=30,
+    ))
+    require(len(records) == 1 and
+            records[0]["iid"] == iid and records[0]["state"] == "merged" and
+            records[0]["source_project_id"] == records[0]["target_project_id"] == 6 and
+            records[0]["source_branch"] == branch and records[0]["sha"] == head,
+            "Merged Redo MR does not match the registered branch and HEAD")
+
+
 def worker(args):
     with lock_worker():
         paths = inventory()
@@ -159,8 +172,11 @@ def worker(args):
             git("merge-base", "--is-ancestor", head, "refs/remotes/origin/main")
         else:
             ref = "refs/heads/" + branch
-            require(git("ls-remote", "--exit-code", "origin", ref) == head + "\t" + ref,
-                    "Remote branch does not match HEAD")
+            if args.merged_mr is not None:
+                verify_merged_head(args.merged_mr, branch, head)
+            remote = git("ls-remote", "origin", ref)
+            if remote or args.merged_mr is None:
+                require(remote == head + "\t" + ref, "Remote branch does not match HEAD")
         gitdir = Path(git("rev-parse", "--absolute-git-dir", cwd=path))
         for name in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge",
                      "rebase-apply", "sequencer", "BISECT_START", "index.lock"):
@@ -205,7 +221,10 @@ def main():
     cleanup = commands.add_parser("cleanup", help="retire an idle, pushed worker checkout")
     cleanup.add_argument("id")
     cleanup.add_argument("sha", help="full verified remote SHA")
-    cleanup.add_argument("--unused", action="store_true", help="unchanged initial commit on main")
+    proof = cleanup.add_mutually_exclusive_group()
+    proof.add_argument("--unused", action="store_true", help="unchanged initial commit on main")
+    proof.add_argument("--merged-mr", type=int, metavar="IID",
+                       help="merged Redo MR with this source branch and SHA")
     args = parser.parse_args()
     require(os.environ.get("CODER") == "true", "Run on Coder")
     if args.command in ("bind", "cleanup", "reconcile"):

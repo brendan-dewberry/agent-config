@@ -37,6 +37,8 @@ assignments and separately selected Cloud Buddy models unchanged.
    If an assignment, checkout or writer is unexplained, recover it first.
    With four linked trees or reservations, pick another host. If all slots
    are busy, put the task in the project record for the next handoff.
+   If a stopped worker with usable capacity is blocking ready work, follow
+   [Start for capacity](#start-for-capacity).
 3. Run `workers claim HOST BRANCH OWNER RECORD` on dew-team. Supply the
    coordinator thread and absolute project record path. Save the returned
    id and slot. The [CLI](../../../tools/coder/workers) serializes claims
@@ -64,6 +66,27 @@ assignments and separately selected Cloud Buddy models unchanged.
    the child's evidence. If dispatch fails at either step, verify whether
    a tree or task exists before release. Never fall back to writing in
    the shared checkout.
+
+## Start for capacity
+
+A dew-team project coordinator can start one of Brendan's numbered Coder
+workspaces when ready work has no usable slot, including when merged slots
+must be reclaimed to meet demand, or when an assigned writer needs its
+original workspace. The Factory Butler identifies capacity blockers and hands
+them to the coordinator who owns that work. That coordinator owns the start.
+
+Check the exact `brendan/dew-0N` workspace with authenticated Coder access.
+Start only after Coder confirms it is stopped and the start complies with any
+hold, template requirement and budget. Use `coder start brendan/<worker>` with
+the existing configuration. A pending or in-progress start is already owned.
+One bounded Claude Haiku maintenance delegate on Brendan's linked Mac may use
+its existing Coder login for this check and start if dew-team has no login.
+An unreachable T3 tunnel alone leaves the build state unknown. Preserve
+reservations and report any access gap in the project record.
+
+Read back the new running build ID, confirm T3 answers, and reconcile the
+original checkouts before dispatching or resuming work. A start alone frees
+no reservations. An interrupted branch stays with its recorded sole writer.
 
 ## Verify a dispatch
 
@@ -121,6 +144,10 @@ including a Buddy fix, still needs the checkout or can write the branch.
 1. Run `workers cleanup ID FULL_SHA` on the worker through a shared
    maintenance task outside the linked checkout. This removes only the
    registered clean tree after verifying its branch and live remote SHA.
+   For a merged Redo MR, pass `--merged-mr IID` and use its full **source** SHA.
+   The worker verifies the merged MR, registered branch and SHA with GitLab.
+   If the source branch still exists, its head must match as well. GitLab's
+   merged MR can prove the source head after automatic branch deletion.
    If interrupted after removal, retry with the same id and SHA.
    For a never-used tree only, `--unused` requires the original HEAD in
    both local main and the last fetched origin/main. It leaves the branch
@@ -134,6 +161,28 @@ including a Buddy fix, still needs the checkout or can write the branch.
    local work. Reservations never expire by age. Resolve a missing checkout
    against the remote and last handoff. Reassign a repair to one available
    slot only after the earlier writer has stopped. Keep release holds.
+
+### Factory Butler after merge
+
+The scheduled Butler owns cleanup of idle, merged assignments on dew-01
+through dew-05. A coordinator can still clean up promptly at handoff. The
+Butler skips cleanup already in progress and uses the project record for the
+handoff, any holds, and all branches attached to a reservation. Verify every
+MR still covered by the reservation is merged. Confirm no work is needed from
+the checkout and no local or remote agent can still write the assignment.
+An explicit preservation hold, unexplained worktree or possible writer keeps
+the slot with its coordinator.
+
+Use one shared maintenance task per reachable host when batching verified
+cleanup. Match each receipt to the reservation, path and full source SHA.
+Run `workers release` only with verified cleanup evidence, then read back the
+closed reservation and record the newly available slot in the Butler and
+project records. If cleanup succeeded in an earlier pass, use the saved
+receipt. A missing checkout on its own leaves the reservation open. Notify
+the coordinator when the slot unblocks its recorded ready work. The
+coordinator assigns the next writer.
+
+### Interrupted before bind
 
 If a child stops before `workers bind`, keep its reservation. Match the
 finished child's T3 path and generated branch to the unassigned tree.

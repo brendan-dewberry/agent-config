@@ -127,6 +127,39 @@ class SlotTest(unittest.TestCase):
         self.invoke(*retry, host=host)
         self.assertFalse(self.invoke("reconcile", host=host)["missing"])
 
+    def test_cleanup_merged_branch_deleted_by_gitlab(self):
+        host = "dew-01"
+        tree = self.home / "merged"
+        self.git("worktree", "add", "-b", "merged-topic", tree)
+        key = "e" * 24
+        self.invoke("bind", key, host, "1", "merged-topic", host=host, cwd=tree)
+        self.git("commit", "--allow-empty", "-m", "pushed MR head", cwd=tree)
+        head = self.git("rev-parse", "HEAD", cwd=tree)
+        self.git("push", "origin", "merged-topic", cwd=tree)
+        self.git("push", "origin", "--delete", "merged-topic", cwd=tree)
+
+        glab = self.home / ".local/bin/glab"
+        glab.write_text('#!/bin/sh\ncat "$HOME/merged-mr.json"\n')
+        glab.chmod(0o700)
+        response = self.home / "merged-mr.json"
+        mr = dict(iid=42, state="merged", source_project_id=6, target_project_id=6,
+                  source_branch="merged-topic", sha=head)
+        cleanup = ("cleanup", key, head, "--merged-mr", "42")
+        for mismatch in (dict(state="opened"), dict(sha="0" * 40),
+                         dict(source_branch="other-topic"), dict(source_project_id=7)):
+            response.write_text(json.dumps([{**mr, **mismatch}]))
+            self.invoke(*cleanup, host=host, fails=True)
+            self.assertTrue(tree.exists())
+
+        response.write_text(json.dumps([mr]))
+        self.git("push", "origin", "main:refs/heads/merged-topic")
+        self.invoke(*cleanup, host=host, fails=True)
+        self.assertTrue(tree.exists())
+        self.git("push", "origin", "--delete", "merged-topic")
+        self.assertEqual(self.invoke(*cleanup, host=host)["removed"], head)
+        self.assertFalse(tree.exists())
+        self.assertEqual(self.git("ls-remote", "origin", "refs/heads/merged-topic"), "")
+
 
 if __name__ == "__main__":
     unittest.main()
