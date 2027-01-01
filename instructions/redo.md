@@ -54,6 +54,12 @@ existing checkouts and uncommitted work.
 | The thread delivering an MR owns CI and review until another owner accepts the handoff. | Before ending the turn, confirm the current head's pipeline and an active T3 MR watch, or verify the accepted handoff. If work is held, record the blocker, owner, and next event. |
 | When pre-CI checks pass and CI is the next step, start it on the current head. | For a draft held by `require-ready-for-ci`, add `ready-for-ci` and retry that job in the existing pipeline. Read back the queued or running pipeline, or its result if it already finished. |
 
+## Queries on large tables
+
+| Rule | What checks it |
+| --- | --- |
+| Prove a new or changed query on a large table before the MR is ready, Mongo-style queries included. Use the `cockroachdb-sql-write` skill, on the store with the most rows. Tests and a clean Bugbot review don't show a slow plan. | ReDONT's `crdb-large-table-query` rule asks for raw SQL plans. For a Mongo-style query, read the MR's evidence for the exact SQL, its production `EXPLAIN ANALYZE`, and the rows read for that store. |
+
 ## MR descriptions
 
 - Aim for about 100 words on a straightforward change. Add detail for a
